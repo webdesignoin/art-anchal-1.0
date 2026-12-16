@@ -40,17 +40,15 @@ export default async function handler(req, res) {
       try {
         const supabase = createClient(supabaseUrl, supabaseKey);
         
-        // Update order status. We try both schema variants for compatibility:
-        // - New schema: tracking_number stores the razorpay_order_id pre-payment
-        // - Also try matching by payment_ref if tracking_number search fails
+        // Update order status against public.orders schema columns
+        // Pre-payment insert stores razorpay_order_id in tracking_number
         const { data, error } = await supabase
           .from('orders')
           .update({
-            status: 'confirmed',          // 'confirmed' is valid in order_status enum
-            is_paid: true,                // original schema field
-            payment_status: 'paid',       // migration-added field
-            payment_ref: razorpay_payment_id,  // original schema field
-            tracking_number: razorpay_payment_id,  // migration-added field
+            status: 'confirmed',
+            is_paid: true,
+            payment_ref: razorpay_payment_id,
+            transaction_id: razorpay_payment_id,
           })
           .eq('tracking_number', razorpay_order_id)
           .select('id');

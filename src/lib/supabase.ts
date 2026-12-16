@@ -648,3 +648,35 @@ const isValidUrl = (url: string) => {
 export const supabase = (isMock || !supabaseUrl || !supabaseAnonKey || !isValidUrl(supabaseUrl))
   ? (mockSupabase as any)
   : createClient(supabaseUrl, supabaseAnonKey);
+
+/**
+ * Resolve the public.profiles.id UUID for the current session.
+ * Foreign keys on orders, leads, and lead_interactions reference profiles(id),
+ * whereas userSession.id holds auth.users(id).
+ */
+export async function resolveProfileId(
+  userSession?: { id?: string; profile_id?: string; email?: string } | null
+): Promise<string | null> {
+  if (!userSession) return null;
+  if (userSession.profile_id) return userSession.profile_id;
+
+  if (userSession.id) {
+    const { data } = await supabase
+      .from("profiles")
+      .select("id")
+      .or(`id.eq.${userSession.id},auth_user_id.eq.${userSession.id}`)
+      .maybeSingle();
+    if (data?.id) return data.id;
+  }
+
+  if (userSession.email) {
+    const { data } = await supabase
+      .from("profiles")
+      .select("id")
+      .eq("email", userSession.email)
+      .maybeSingle();
+    if (data?.id) return data.id;
+  }
+
+  return null;
+}

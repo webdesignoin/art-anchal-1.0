@@ -9,7 +9,7 @@ import {
   Heart, ShoppingBag, Award, ZoomIn, ArrowLeft,
   ChevronLeft, ChevronRight, CheckCircle2, Star,
   Package, Truck, RotateCcw, X, Share2, Compass,
-  Sparkles, Check, ChevronDown, BookOpen
+  Sparkles, Check, ChevronDown, BookOpen, Video
 } from "lucide-react";
 import { useLanguage } from "../../context/LanguageContext";
 
@@ -59,10 +59,14 @@ export default function ProductDetailView({
 
   const ctaRef = useRef<HTMLDivElement>(null);
 
-  // Monitor sticky bar state
+  // Monitor sticky bar state (show only when CTA is scrolled off-screen; on desktop only after scrolling past it)
   useEffect(() => {
     const observer = new IntersectionObserver(
-      ([entry]) => setShowStickyBar(!entry.isIntersecting),
+      ([entry]) => {
+        const isMobile = window.innerWidth < 640;
+        const scrolledPast = entry.boundingClientRect.top < 0;
+        setShowStickyBar(!entry.isIntersecting && (isMobile || scrolledPast));
+      },
       { threshold: 0 }
     );
     if (ctaRef.current) observer.observe(ctaRef.current);
@@ -188,16 +192,18 @@ export default function ProductDetailView({
   return (
     <div className="bg-[#FAF8F5] min-h-screen font-sans antialiased text-[#2E2E2E]" id="product-detail-view-container">
 
-      {/* ── Sticky Purchase Bar ────────────────────────────────────────── */}
+      {/* ── Sticky Purchase Bar (bottom thumb-bar on mobile, top bar on sm+) ─ */}
       <div
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-in-out ${
-          showStickyBar ? "translate-y-0 opacity-100 shadow-lg" : "-translate-y-full opacity-0"
-        } bg-[#FAF8F5]/90 backdrop-blur-lg border-b border-[#C5A880]/20`}
+        className={`fixed bottom-0 sm:bottom-auto sm:top-0 left-0 right-0 z-40 sm:z-50 transition-all duration-300 ease-in-out ${
+          showStickyBar
+            ? "translate-y-0 opacity-100 shadow-[0_-4px_20px_rgba(28,5,14,0.12)] sm:shadow-lg"
+            : "translate-y-full sm:-translate-y-full opacity-0 pointer-events-none"
+        } bg-[#FAF8F5]/95 backdrop-blur-lg border-t sm:border-t-0 sm:border-b border-[#C5A880]/25`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 flex items-center justify-between gap-3 sm:gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             {images[0] && (
-              <img src={images[0]} alt="" className="w-9 h-12 object-cover rounded border border-[#C5A880]/15 flex-shrink-0" />
+              <img src={images[0]} alt="" className="w-9 h-11 sm:h-12 object-cover rounded border border-[#C5A880]/15 flex-shrink-0" />
             )}
             <div className="min-w-0">
               <span className="text-[10px] font-bold text-[#5B0E2D] block uppercase font-serif tracking-wider truncate">{saree.name}</span>
@@ -206,10 +212,13 @@ export default function ProductDetailView({
           </div>
           <button
             onClick={handleAddToBag}
-            className="bg-[#5B0E2D] hover:bg-[#3E061E] active:scale-95 text-[#FDFBF7] text-[10px] tracking-widest uppercase font-bold py-2 px-6 transition-all duration-300 flex-shrink-0 flex items-center gap-2"
+            className="bg-[#5B0E2D] hover:bg-[#3E061E] active:scale-95 text-[#FDFBF7] text-[10px] tracking-wider sm:tracking-widest uppercase font-bold py-2.5 px-4 sm:py-2 sm:px-6 rounded sm:rounded-none transition-all duration-300 flex-shrink-0 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer"
           >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            {t("prod_add_cart")}
+            {addedPulse ? (
+              <><CheckCircle2 className="w-3.5 h-3.5" /> {language === "hi" ? "जोड़ा गया" : "Added"}</>
+            ) : (
+              <><ShoppingBag className="w-3.5 h-3.5" /> {language === "hi" ? "बैग में जोड़ें" : "Add to Bag"}</>
+            )}
           </button>
         </div>
       </div>
@@ -447,28 +456,50 @@ export default function ProductDetailView({
             </div>
 
             {/* Stepper and Add to Bag Row */}
-            <div ref={ctaRef} className="pt-4 space-y-4">
-              <div className="flex items-center gap-4">
+            <div ref={ctaRef} className="pt-4 space-y-3">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4">
                 
                 {/* Custom Stepper */}
-                <div className="flex items-center border border-[#C5A880]/35 rounded overflow-hidden bg-white shadow-xs">
+                <div className="order-1 flex items-center border border-[#C5A880]/35 rounded overflow-hidden bg-white shadow-xs">
                   <button
+                    type="button"
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    className="w-10 h-12 flex items-center justify-center text-[#5B0E2D] hover:bg-[#FAF8F5] transition font-bold"
+                    className="w-10 h-11 sm:h-12 flex items-center justify-center text-[#5B0E2D] hover:bg-[#FAF8F5] transition font-bold cursor-pointer"
+                    aria-label="Decrease quantity"
                   >−</button>
-                  <span className="w-10 h-12 flex items-center justify-center text-xs font-mono font-bold text-[#5B0E2D] border-x border-[#C5A880]/15">
+                  <span className="w-10 h-11 sm:h-12 flex items-center justify-center text-xs font-mono font-bold text-[#5B0E2D] border-x border-[#C5A880]/15">
                     {quantity}
                   </span>
                   <button
+                    type="button"
                     onClick={() => setQuantity(quantity + 1)}
-                    className="w-10 h-12 flex items-center justify-center text-[#5B0E2D] hover:bg-[#FAF8F5] transition font-bold"
+                    className="w-10 h-11 sm:h-12 flex items-center justify-center text-[#5B0E2D] hover:bg-[#FAF8F5] transition font-bold cursor-pointer"
+                    aria-label="Increase quantity"
                   >+</button>
                 </div>
 
+                {/* Wishlist button */}
+                <button
+                  type="button"
+                  onClick={() => toggleFavorite(saree)}
+                  className={`order-2 sm:order-3 h-11 sm:h-12 px-4 sm:px-0 sm:w-12 ml-auto sm:ml-0 flex items-center justify-center gap-2 border rounded transition-all duration-300 active:scale-95 cursor-pointer ${
+                    isFaved
+                      ? "border-[#5B0E2D] bg-[#5B0E2D]/5 text-[#5B0E2D]"
+                      : "border-[#C5A880]/35 text-[#7E726B] hover:border-[#5B0E2D] hover:text-[#5B0E2D]"
+                  }`}
+                  title={language === "hi" ? "साड़ी सहेजें" : "Save Saree"}
+                >
+                  <Heart className={`w-4 h-4 ${isFaved ? "fill-[#5B0E2D]" : ""}`} />
+                  <span className="sm:hidden text-[10px] uppercase tracking-wider font-bold">
+                    {isFaved ? (language === "hi" ? "सहेजा गया" : "Saved") : (language === "hi" ? "सहेजें" : "Save")}
+                  </span>
+                </button>
+
                 {/* Add to Bag CTA */}
                 <button
+                  type="button"
                   onClick={handleAddToBag}
-                  className={`flex-1 h-12 flex items-center justify-center gap-2 font-bold text-[10px] tracking-widest uppercase rounded transition-all duration-300 ${
+                  className={`order-3 sm:order-2 w-full sm:w-auto sm:flex-1 h-12 px-5 flex items-center justify-center gap-2 font-bold text-[11px] sm:text-[10px] tracking-widest uppercase rounded transition-all duration-300 whitespace-nowrap cursor-pointer ${
                     addedPulse
                       ? "bg-emerald-700 text-white scale-[0.98]"
                       : "bg-[#5B0E2D] hover:bg-[#3E061E] text-[#FDFBF7] shadow-md hover:shadow-lg hover:shadow-[#5B0E2D]/15 active:scale-98"
@@ -480,20 +511,21 @@ export default function ProductDetailView({
                     <><ShoppingBag className="w-4 h-4" /> {language === "hi" ? "शॉपिंग बैग में जोड़ें" : "Add to Atelier Bag"}</>
                   )}
                 </button>
-
-                {/* Wishlist button */}
-                <button
-                  onClick={() => toggleFavorite(saree)}
-                  className={`w-12 h-12 flex items-center justify-center border rounded transition-all duration-300 active:scale-95 ${
-                    isFaved
-                      ? "border-[#5B0E2D] bg-[#5B0E2D]/5 text-[#5B0E2D]"
-                      : "border-[#C5A880]/35 text-[#7E726B] hover:border-[#5B0E2D] hover:text-[#5B0E2D]"
-                  }`}
-                  title={language === "hi" ? "साड़ी सहेजें" : "Save Saree"}
-                >
-                  <Heart className={`w-4 h-4 ${isFaved ? "fill-[#5B0E2D]" : ""}`} />
-                </button>
               </div>
+
+              {/* See Saree Live CTA */}
+              <a
+                href={`https://wa.me/917525051124?text=${encodeURIComponent(
+                  `Hello Art & Anchal, I would love to see "${saree.name}" (${priceFormatted}) live on a WhatsApp video call!`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full h-11 px-5 flex items-center justify-center gap-2 border border-[#C5A880] bg-[#FAF8F5] hover:bg-[#5B0E2D] text-[#5B0E2D] hover:text-[#FDFBF7] hover:border-[#5B0E2D] font-bold text-[10px] tracking-widest uppercase rounded transition-all duration-300 shadow-xs"
+                id="product-see-live-btn"
+              >
+                <Video className="w-4 h-4 text-[#A4865E]" />
+                <span>{language === "hi" ? "साड़ी लाइव देखें (वीडियो कॉल)" : "See Saree Live"}</span>
+              </a>
             </div>
 
             {/* Spec / Heritage Accordions */}
@@ -605,7 +637,7 @@ export default function ProductDetailView({
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-8">
               {relatedProducts.map((rel) => {
                 const r = rel as any;
                 const relImages = (r.images || (r.image_url ? [r.image_url] : [])).filter(Boolean);
@@ -616,17 +648,17 @@ export default function ProductDetailView({
                 return (
                   <div
                     key={rel.id}
-                    className="group cursor-pointer space-y-3"
+                    className="group cursor-pointer space-y-2 sm:space-y-3"
                     onClick={() => handleRelatedClick(rel.id)}
                   >
-                    <div className="aspect-[3/4] overflow-hidden bg-[#F5EFEB] relative rounded-md border border-[#C5A880]/15">
+                    <div className="aspect-[4/5] sm:aspect-[3/4] overflow-hidden bg-[#F5EFEB] relative rounded-md border border-[#C5A880]/15">
                       <img
                         src={relImages[0] || ""}
                         alt={rel.name}
                         className="w-full h-full object-cover transition-transform duration-750 group-hover:scale-[1.03]"
                         referrerPolicy="no-referrer"
                       />
-                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-300 flex items-end justify-center pb-4 opacity-0 group-hover:opacity-100">
+                      <div className="hidden sm:flex absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-300 items-end justify-center pb-4 opacity-0 group-hover:opacity-100">
                         <button
                           onClick={e => { e.stopPropagation(); setQuickViewSaree(rel); }}
                           className="bg-white hover:bg-[#5B0E2D] hover:text-white text-[#5B0E2D] text-[9px] uppercase tracking-widest font-bold px-4 py-2 transition-all"
@@ -636,9 +668,9 @@ export default function ProductDetailView({
                       </div>
                     </div>
                     <div className="space-y-0.5">
-                      <span className="text-[8px] uppercase tracking-widest text-[#C5A880] font-bold block">{t("cat_" + rel.category, rel.category)}</span>
-                      <h4 className="text-sm font-serif text-[#5B0E2D] group-hover:text-[#A4865E] transition-colors line-clamp-1">{rel.name}</h4>
-                      <p className="text-xs font-mono font-bold text-[#5B0E2D]/85">{pricing}</p>
+                      <span className="text-[8px] uppercase tracking-widest text-[#C5A880] font-bold block truncate">{t("cat_" + rel.category, rel.category)}</span>
+                      <h4 className="text-xs sm:text-sm font-serif text-[#5B0E2D] group-hover:text-[#A4865E] transition-colors line-clamp-1">{rel.name}</h4>
+                      <p className="text-[11px] sm:text-xs font-mono font-bold text-[#5B0E2D]/85">{pricing}</p>
                     </div>
                   </div>
                 );

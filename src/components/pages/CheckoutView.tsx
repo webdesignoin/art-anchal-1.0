@@ -4,16 +4,16 @@
  */
 
 import React, { useState, FormEvent, useEffect } from "react";
-import { ViewState, CartItem } from "../../types";
+import { ViewState, CartItem, UserSession } from "../../types";
 import { CreditCard, ShieldCheck, CheckCircle, Truck, ShoppingBag, FileText, RefreshCw } from "lucide-react";
-import { supabase } from "../../lib/supabase";
+import { supabase, resolveProfileId } from "../../lib/supabase";
 import { useLanguage } from "../../context/LanguageContext";
 
 interface CheckoutViewProps {
   cart: CartItem[];
   clearCart: () => void;
   setView: (view: ViewState) => void;
-  userSession?: { id?: string; name: string; email: string; phone?: string } | null;
+  userSession?: UserSession | null;
   sessionReady?: boolean;
 }
 
@@ -229,15 +229,7 @@ export default function CheckoutView({ cart, clearCart, setView, userSession, se
       }
 
       // 2. Resolve true Profile ID (since userSession.id might be the auth.users ID)
-      let profileId = null;
-      if (userSession?.id) {
-        const { data: prof } = await supabase
-          .from("profiles")
-          .select("id")
-          .or(`id.eq.${userSession.id},auth_user_id.eq.${userSession.id}`)
-          .single();
-        if (prof) profileId = prof.id;
-      }
+      const profileId = await resolveProfileId(userSession);
 
       // 3. Pre-create order in Supabase as 'pending'
       const orderId = generateUUID();

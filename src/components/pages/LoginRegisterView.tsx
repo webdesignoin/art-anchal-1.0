@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useEffect, FormEvent } from "react";
-import { ViewState } from "../../types";
+import { ViewState, UserSession } from "../../types";
 import {
   User, ShieldCheck, Mail, Lock, Unlock, EyeOff, ClipboardList,
   HelpCircle, PhoneCall, LayoutDashboard, Users, ShoppingBag, IndianRupee, RefreshCw
@@ -14,8 +14,8 @@ import { useLanguage } from "../../context/LanguageContext";
 
 interface LoginRegisterViewProps {
   setView: (view: ViewState) => void;
-  setUserSession: (session: { id?: string; name: string; email: string; is_admin?: boolean; phone?: string } | null) => void;
-  userSession: { id?: string; name: string; email: string; is_admin?: boolean; phone?: string } | null;
+  setUserSession: (session: UserSession | null) => void;
+  userSession: UserSession | null;
   setAppLoading?: (loading: boolean) => void;
   postLoginRedirect?: ViewState | null;
   setPostLoginRedirect?: (v: ViewState | null) => void;
@@ -168,9 +168,14 @@ export default function LoginRegisterView({
       const { data, error } = await supabase.auth.verifyOtp({ phone, token: otpValue, type: "sms" });
       if (error) { showMsg(error.message); return; }
       if (data.user) {
-        const { data: profile } = await supabase.from("profiles").select("*").eq("id", data.user.id).single();
-        const session = {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("auth_user_id", data.user.id)
+          .maybeSingle();
+        const session: UserSession = {
           id: data.user.id,
+          profile_id: profile?.id,
           name: profile?.name || phone,
           email: data.user.email || "",
           is_admin: profile?.is_admin || false,

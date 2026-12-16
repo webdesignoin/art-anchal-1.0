@@ -40,8 +40,8 @@ export const SAREES: Saree[] = [
   {
     id: "svarna-ivory",
     name: "Svarna Ivory Katan Silk Handloom Saree",
-    price: 148000,
-    originalPrice: 175000,
+    price: 7500,
+    originalPrice: 8800,
     rating: 4.9,
     reviewsCount: 24,
     images: [
@@ -73,7 +73,7 @@ export const SAREES: Saree[] = [
   {
     id: "shikargah-maroon",
     name: "Maharani Crimson Shikargah Handloom Saree",
-    price: 185000,
+    price: 8500,
     rating: 5.0,
     reviewsCount: 18,
     images: [
@@ -105,8 +105,8 @@ export const SAREES: Saree[] = [
   {
     id: "nilambari-blue",
     name: "Nilambari Classic Cobalt Tanchoi Saree",
-    price: 84500,
-    originalPrice: 95000,
+    price: 4900,
+    originalPrice: 5800,
     rating: 4.8,
     reviewsCount: 31,
     images: [
@@ -137,7 +137,7 @@ export const SAREES: Saree[] = [
   {
     id: "vasundhara-green",
     name: "Vasundhara Emerald Green Katan Handloom",
-    price: 98000,
+    price: 5800,
     rating: 4.9,
     reviewsCount: 15,
     images: [
@@ -168,8 +168,8 @@ export const SAREES: Saree[] = [
   {
     id: "gulbano-pink",
     name: "Gulbano Magenta Organza Zardozi Saree",
-    price: 63000,
-    originalPrice: 68000,
+    price: 3900,
+    originalPrice: 4500,
     rating: 4.7,
     reviewsCount: 42,
     images: [
@@ -200,7 +200,7 @@ export const SAREES: Saree[] = [
   {
     id: "shon-gold",
     name: "Samyukta Antique Gold Tissue Saree",
-    price: 210000,
+    price: 8900,
     rating: 5.0,
     reviewsCount: 9,
     images: [

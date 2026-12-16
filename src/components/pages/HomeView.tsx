@@ -5,7 +5,7 @@
 
 import { ViewState, Saree, Collection } from "../../types";
 import { CUSTOM_ASSETS } from "../../data/sarees";
-import { ArrowRight, Gem, ShieldCheck, UserCheck, Play } from "lucide-react";
+import { ArrowRight, Gem, ShieldCheck, UserCheck, Play, Video, MessageSquare, Sparkles } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { useLanguage } from "../../context/LanguageContext";
 
@@ -29,6 +29,32 @@ export default function HomeView({
   const { language, t } = useLanguage();
   const bestsellers = sarees.filter((s) => s.isBestseller).slice(0, 4);
   const featured = sarees.filter((s) => s.isFeatured).slice(0, 3);
+  const heroSectionRef = useRef<HTMLElement>(null);
+  const heroContentRef = useRef<HTMLDivElement>(null);
+  const [showScrollIndicator, setShowScrollIndicator] = useState(true);
+
+  useEffect(() => {
+    const checkOverlap = () => {
+      const section = heroSectionRef.current;
+      const content = heroContentRef.current;
+      if (!section || !content) return;
+      const sectionRect = section.getBoundingClientRect();
+      const contentRect = content.getBoundingClientRect();
+      // Scroll indicator occupies ~104px from the bottom (bottom-8 + label + h-12 line)
+      const indicatorTop = sectionRect.bottom - 104;
+      setShowScrollIndicator(contentRect.bottom + 16 < indicatorTop);
+    };
+
+    checkOverlap();
+    const ro = new ResizeObserver(checkOverlap);
+    if (heroSectionRef.current) ro.observe(heroSectionRef.current);
+    if (heroContentRef.current) ro.observe(heroContentRef.current);
+    window.addEventListener("resize", checkOverlap);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", checkOverlap);
+    };
+  }, [language]);
   
   const handleSareeClick = (id: string) => {
     setSelectedSareeId(id);
@@ -46,7 +72,7 @@ export default function HomeView({
     <div className="bg-[#FDFBF7] overflow-hidden" id="home-view-container">
       
       {/* ── 1. Cinematic Hero with Scroll Parallax ──────────────────────── */}
-      <section className="relative h-screen bg-[#1C050E] flex items-center justify-center overflow-hidden">
+      <section ref={heroSectionRef} className="relative h-screen bg-[#1C050E] flex items-center justify-center overflow-hidden">
         {/* Parallax Background */}
         <div className="absolute inset-0 w-full h-full opacity-60">
           <img
@@ -62,7 +88,7 @@ export default function HomeView({
         <div className="absolute inset-0 bg-gradient-to-t from-[#1C050E] via-[#1C050E]/40 to-[#1C050E]/20"></div>
 
         {/* Hero Content */}
-        <div className="relative z-10 text-center px-4 max-w-4xl mx-auto space-y-8 animate-fade-in mt-20">
+        <div ref={heroContentRef} className="relative z-10 text-center px-4 max-w-4xl mx-auto space-y-8 animate-fade-in mt-20">
           <span className="inline-block border border-brand-gold/30 text-brand-gold text-[9px] uppercase tracking-[0.3em] font-bold px-4 py-1.5 rounded-full backdrop-blur-md bg-[#1C050E]/50">
             {t("hero_badge")}
           </span>
@@ -106,21 +132,23 @@ export default function HomeView({
           </div>
         </div>
 
-        {/* Scroll Indicator */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 animate-bounce-slow">
-          <span className="text-[8px] uppercase tracking-[0.3em] text-brand-gold/60 font-bold">
-            {t("hero_scroll_discover")}
-          </span>
-          <div className="w-[1px] h-12 bg-gradient-to-b from-brand-gold to-transparent"></div>
-        </div>
+        {/* Scroll Indicator — hidden automatically on devices/viewports where it would overlap hero content */}
+        {showScrollIndicator && (
+          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 animate-bounce-slow pointer-events-none">
+            <span className="text-[8px] uppercase tracking-[0.3em] text-brand-gold/60 font-bold">
+              {t("hero_scroll_discover")}
+            </span>
+            <div className="w-[1px] h-12 bg-gradient-to-b from-brand-gold to-transparent"></div>
+          </div>
+        )}
       </section>
 
       {/* ── 2. Asymmetrical Bento Box Core Accents ──────────────────────── */}
-      <section className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 auto-rows-[280px]">
+      <section className="py-10 sm:py-20 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 auto-rows-[220px] sm:auto-rows-[280px]">
           
           {/* Big Story Card */}
-          <div className="md:col-span-8 bg-brand-maroon text-brand-ivory p-10 sm:p-14 flex flex-col justify-between relative overflow-hidden group">
+          <div className="md:col-span-8 bg-brand-maroon text-brand-ivory p-6 sm:p-14 flex flex-col justify-between relative overflow-hidden group">
             <div className="absolute right-0 top-0 w-1/2 h-full opacity-20 pointer-events-none mix-blend-overlay">
               <img src={CUSTOM_ASSETS.hero} className="w-full h-full object-cover" alt="" />
             </div>
@@ -173,13 +201,13 @@ export default function HomeView({
       </section>
 
       {/* ── 3. Scroll-Snapping Collections ──────────────────────────────── */}
-      <section className="py-24 bg-brand-sand/30 border-y border-brand-gold/15 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 flex items-end justify-between">
+      <section className="py-8 sm:py-16 bg-brand-sand/30 border-y border-brand-gold/15 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-5 sm:mb-10 flex items-end justify-between gap-3">
           <div>
-            <span className="text-[10px] tracking-[0.2em] font-sans uppercase text-brand-gold font-bold mb-2 block">
+            <span className="text-[10px] tracking-[0.2em] font-sans uppercase text-brand-gold font-bold mb-1 sm:mb-2 block">
               {t("home_seasonal_badge")}
             </span>
-            <h2 className="serif-heading text-4xl sm:text-5xl text-brand-maroon font-serif">
+            <h2 className="serif-heading text-3xl sm:text-5xl text-brand-maroon font-serif leading-tight">
               {t("home_seasonal_title")}
             </h2>
           </div>
@@ -192,7 +220,7 @@ export default function HomeView({
         </div>
 
         {/* Horizontal Snap Scroll Container */}
-        <div className="flex overflow-x-auto snap-x snap-mandatory hide-scrollbar pb-12 px-4 sm:px-6 lg:px-8 gap-6 lg:gap-8 mx-auto max-w-7xl">
+        <div className="flex overflow-x-auto snap-x snap-mandatory hide-scrollbar px-4 sm:px-6 lg:px-8 gap-4 sm:gap-6 lg:gap-8 mx-auto max-w-7xl">
           {collections.map((col) => {
             const translatedColName = language === "hi" ? (
               col.name === "The Royal Katan Heritage" ? "शाही कतान विरासत" :
@@ -224,9 +252,10 @@ export default function HomeView({
                     alt={translatedColName}
                     className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition duration-700"
                     referrerPolicy="no-referrer"
+                    loading="lazy"
                   />
                 </div>
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-8">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-6 sm:p-8">
                   <span className="text-brand-gold text-[10px] font-bold uppercase tracking-widest mb-2 border border-brand-gold/30 px-3 py-1 w-max backdrop-blur-sm">
                     {translatedColName}
                   </span>
@@ -242,33 +271,34 @@ export default function HomeView({
       </section>
 
       {/* ── 4. The Bestsellers Grid ────────────────────────────────────── */}
-      <section className="py-32 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center space-y-4 mb-20">
+      <section className="py-8 sm:py-24 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="text-center space-y-2 sm:space-y-4 mb-8 sm:mb-20">
           <span className="text-[10px] tracking-[0.2em] font-sans uppercase text-brand-gold font-bold">
             {t("home_favorites_badge")}
           </span>
-          <h2 className="serif-heading text-4xl sm:text-5xl text-brand-maroon font-serif font-light">
+          <h2 className="serif-heading text-3xl sm:text-5xl text-brand-maroon font-serif font-light">
             {t("home_favorites_title")}
           </h2>
           <div className="w-12 h-0.5 bg-brand-gold mx-auto"></div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
           {bestsellers.map((saree) => {
             const displayImg = saree.images && saree.images.length > 0 ? saree.images[0] : (saree as any).image_url;
             return (
               <div key={saree.id} className="group cursor-pointer flex flex-col heavy-section-deferred" onClick={() => handleSareeClick(saree.id)}>
-                <div className="relative aspect-[3/4] overflow-hidden bg-brand-sand mb-5">
+                <div className="relative aspect-[4/5] sm:aspect-[3/4] overflow-hidden bg-brand-sand mb-2 sm:mb-5">
                   <img
                     src={displayImg}
                     alt={saree.name}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     referrerPolicy="no-referrer"
+                    loading="lazy"
                   />
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300"></div>
                   
                   {/* Quick View Button on Hover */}
-                  <div className="absolute inset-x-0 bottom-0 p-4 translate-y-full group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300 z-10 flex justify-center">
+                  <div className="hidden sm:flex absolute inset-x-0 bottom-0 p-4 translate-y-full group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300 z-10 justify-center">
                     <button 
                       onClick={(e) => { e.stopPropagation(); setQuickViewSaree(saree); }}
                       className="bg-brand-ivory text-brand-maroon text-[9px] uppercase font-bold tracking-widest px-6 py-3 shadow-xl w-full hover:bg-brand-gold hover:text-brand-ivory transition-colors"
@@ -278,14 +308,14 @@ export default function HomeView({
                   </div>
                 </div>
                 
-                <div className="space-y-1.5 flex-1">
-                  <span className="text-[9px] uppercase tracking-widest text-brand-gold font-bold block">
+                <div className="space-y-0.5 sm:space-y-1.5 flex-1">
+                  <span className="text-[8px] sm:text-[9px] uppercase tracking-widest text-brand-gold font-bold block truncate">
                     {t("cat_" + saree.category, saree.category)}
                   </span>
-                  <h3 className="font-serif text-lg text-brand-maroon leading-tight group-hover:text-brand-gold transition-colors">
+                  <h3 className="font-serif text-xs sm:text-lg text-brand-maroon leading-snug sm:leading-tight group-hover:text-brand-gold transition-colors line-clamp-1 sm:line-clamp-2">
                     {saree.name}
                   </h3>
-                  <p className="font-mono text-sm font-bold text-brand-maroon pt-1">
+                  <p className="font-mono text-xs sm:text-sm font-bold text-brand-maroon pt-0.5 sm:pt-1">
                     {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(saree.price)}
                   </p>
                 </div>
@@ -294,13 +324,92 @@ export default function HomeView({
           })}
         </div>
 
-        <div className="mt-16 text-center">
+        <div className="mt-8 sm:mt-16 text-center">
           <button
             onClick={() => { setView("shop"); window.scrollTo(0,0); }}
             className="inline-flex items-center gap-2 border-b-2 border-brand-maroon text-brand-maroon pb-1 text-xs uppercase tracking-widest font-bold hover:text-brand-gold hover:border-brand-gold transition-colors"
           >
             {t("home_favorites_btn")} <ArrowRight className="w-4 h-4" />
           </button>
+        </div>
+      </section>
+
+      {/* ── 5. Video Call Showroom Section ────────────────────────────── */}
+      <section className="py-10 sm:py-16 bg-brand-sand/40 border-t border-brand-gold/20 px-3 sm:px-6 lg:px-8" id="home-video-showroom">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-center">
+          <div className="lg:col-span-7 space-y-3 sm:space-y-4">
+            <span className="inline-flex items-center gap-2 text-[10px] tracking-[0.2em] uppercase text-brand-gold font-bold">
+              <Video className="w-3.5 h-3.5" />
+              {language === "hi" ? "वाराणसी लाइव बुटीक" : "Varanasi Live Atelier"}
+            </span>
+            <h2 className="serif-heading text-2xl sm:text-4xl lg:text-5xl text-brand-maroon font-serif font-light leading-tight">
+              {language === "hi" ? "वीडियो कॉल शोरूम" : "Video Call Showroom"}
+            </h2>
+            <p className="text-xs sm:text-sm text-brand-warm-gray leading-relaxed max-w-2xl">
+              {language === "hi"
+                ? "घर बैठे वाराणसी बुटीक से लाइव जुड़ें। हमारे टेक्सटाइल क्यूरेटर आपको असली ज़री की चमक, बॉर्डर की कारीगरी और साड़ी का ड्रेप लाइव वीडियो कॉल पर दिखाएंगे।"
+                : "Step inside our Varanasi showroom from anywhere in the world. Inspect real zari sheen, border craftsmanship, and full pallu drapes live with our textile curator."}
+            </p>
+            <div className="flex flex-wrap gap-2 sm:gap-3 pt-1">
+              {[
+                language === "hi" ? "ज़री और बुनाई ज़ूम" : "Live Zari & Weave Zoom",
+                language === "hi" ? "कस्टम ड्रेप प्रीव्यू" : "Live Drape Preview",
+                language === "hi" ? "सीधा वाराणसी से" : "Direct From Varanasi",
+              ].map((perk) => (
+                <span
+                  key={perk}
+                  className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-semibold text-brand-maroon bg-[#FDFBF7] border border-brand-gold/25 px-3 py-1.5"
+                >
+                  <Sparkles className="w-3 h-3 text-brand-gold" />
+                  {perk}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 bg-[#1C050E] text-brand-ivory border border-brand-gold/30 p-5 sm:p-8 space-y-4 shadow-xl">
+            <div className="space-y-1">
+              <span className="text-[9px] uppercase tracking-[0.25em] text-brand-gold font-bold block">
+                {language === "hi" ? "तुरंत जुड़ें" : "Private Showcase"}
+              </span>
+              <h3 className="font-serif text-xl sm:text-2xl text-brand-ivory font-light">
+                {language === "hi" ? "साड़ियाँ लाइव देखें" : "Experience Sarees Live"}
+              </h3>
+              <p className="text-[11px] text-[#C7B7AE] leading-relaxed">
+                {language === "hi"
+                  ? "व्हाट्सएप वीडियो कॉल पर तुरंत जुड़ें या अपनी सुविधानुसार स्लॉट बुक करें।"
+                  : "Connect instantly on WhatsApp video or book a scheduled private sitting."}
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 pt-1">
+              <a
+                href={`https://wa.me/917525051124?text=${encodeURIComponent(
+                  "Hello Art & Anchal, I would love to join a live Video Call Showroom tour of your Banarasi sarees!"
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full bg-brand-gold hover:bg-white text-brand-maroon text-[10px] tracking-widest uppercase font-bold py-3.5 px-5 flex items-center justify-center gap-2 transition-colors shadow-md"
+                id="home-video-showroom-whatsapp-btn"
+              >
+                <Video className="w-4 h-4" />
+                <span>{language === "hi" ? "लाइव वीडियो कॉल शुरू करें" : "Video Call Showroom"}</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setView("contact");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="w-full border border-brand-gold/40 hover:border-brand-gold text-brand-ivory hover:text-brand-gold text-[10px] tracking-widest uppercase font-bold py-3 px-5 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                id="home-video-showroom-book-btn"
+              >
+                <MessageSquare className="w-3.5 h-3.5 text-brand-gold" />
+                <span>{language === "hi" ? "निजी स्लॉट बुक करें" : "Schedule Private Slot"}</span>
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 

@@ -8,7 +8,7 @@ export default defineConfig(() => {
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {
@@ -27,20 +27,20 @@ export default defineConfig(() => {
     build: {
       // Increase warning threshold slightly (our admin bundle is intentionally large)
       chunkSizeWarningLimit: 700,
-      rollupOptions: {
+      rolldownOptions: {
         output: {
           // Code-split vendor libraries, Supabase, and the Admin Console separately
           // so the main bundle is smaller and the heavy Admin Console only loads for admins
-          manualChunks: {
-            // Core React runtime — cached long-term by browsers
-            'vendor-react': ['react', 'react-dom'],
-            // Supabase client — isolated so auth updates don't bust app cache
-            'vendor-supabase': ['@supabase/supabase-js'],
-            // Lucide icons — large icon library split out
-            'vendor-icons': ['lucide-react'],
-            // Admin Console — only downloaded when is_admin === true
-            'admin': [
-              './src/components/pages/AdminConsoleView.tsx',
+          codeSplitting: {
+            groups: [
+              // Core React runtime — cached long-term by browsers
+              { name: 'vendor-react', test: /[\\/]node_modules[\\/](react|react-dom)[\\/]/ },
+              // Supabase client — isolated so auth updates don't bust app cache
+              { name: 'vendor-supabase', test: /[\\/]node_modules[\\/]@supabase[\\/]/ },
+              // Lucide icons — large icon library split out
+              { name: 'vendor-icons', test: /[\\/]node_modules[\\/]lucide-react[\\/]/ },
+              // Admin Console — only downloaded when is_admin === true
+              { name: 'admin', test: /AdminConsoleView\.tsx/ },
             ],
           },
         },

@@ -4,7 +4,7 @@
  */
 
 import { useState, useEffect, useRef } from "react";
-import { ViewState, Saree, CartItem, Artisan, Collection } from "./types";
+import { ViewState, Saree, CartItem, Artisan, Collection, UserSession } from "./types";
 import { SAREES, ARTISANS, COLLECTIONS } from "./data/sarees";
 import { supabase, isMock } from "./lib/supabase";
 
@@ -112,7 +112,7 @@ export default function App() {
 
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<Saree[]>([]);
-  const [userSession, setUserSession] = useState<{ id?: string; name: string; email: string; is_admin?: boolean; phone?: string } | null>(null);
+  const [userSession, setUserSession] = useState<UserSession | null>(null);
   const [postLoginRedirect, setPostLoginRedirect] = useState<ViewState | null>(null);
   
   // Global Data State
@@ -150,42 +150,96 @@ export default function App() {
         }
       }
 
-      const { data: dbSarees } = await supabase.from("sarees").select("*");
-      const { data: dbArtisans } = await supabase.from("artisans").select("*");
-      const { data: dbCollections } = await supabase.from("collections").select("*");
+      const [{ data: dbSarees }, { data: dbArtisans }, { data: dbCollections }] = await Promise.all([
+        supabase.from("sarees").select("*"),
+        supabase.from("artisans").select("*"),
+        supabase.from("collections").select("*"),
+      ]);
 
-      if (dbSarees) {
-        const onlineSarees = dbSarees.filter((s: any) => s.is_active !== false && s.sell_online === true);
-        setSarees(onlineSarees as any[]);
-        localStorage.setItem("art_anchal_sarees", JSON.stringify(onlineSarees));
-      }
+      const parsedArtisans: Artisan[] = dbArtisans
+        ? dbArtisans.map((a: any) => ({
+            id: a.id,
+            name: a.name,
+            age: a.age,
+            village: a.village,
+            experienceYears: a.experience_years,
+            quote: a.quote || "",
+            story: a.story || "",
+            imageUrl: a.image_url || "",
+            specialty: a.specialty || "",
+            featuredSareeId: a.featured_saree_id || undefined,
+          }))
+        : [];
+
+      const parsedCollections: Collection[] = dbCollections
+        ? dbCollections.map((c: any) => ({
+            id: c.id,
+            name: c.name,
+            tagline: c.tagline || "",
+            description: c.description || "",
+            coverImage: c.cover_image || "",
+            slug: c.slug,
+          }))
+        : [];
+
       if (dbArtisans) {
-        const parsedArtisans = dbArtisans.map((a: any) => ({
-          id: a.id,
-          name: a.name,
-          age: a.age,
-          village: a.village,
-          experienceYears: a.experience_years,
-          quote: a.quote || "",
-          story: a.story || "",
-          imageUrl: a.image_url || "",
-          specialty: a.specialty || "",
-          featuredSareeId: a.featured_saree_id || undefined,
-        }));
         setArtisans(parsedArtisans);
         localStorage.setItem("art_anchal_artisans", JSON.stringify(parsedArtisans));
       }
       if (dbCollections) {
-        const parsedCollections = dbCollections.map((c: any) => ({
-          id: c.id,
-          name: c.name,
-          tagline: c.tagline || "",
-          description: c.description || "",
-          coverImage: c.cover_image || "",
-          slug: c.slug,
-        }));
         setCollections(parsedCollections);
         localStorage.setItem("art_anchal_collections", JSON.stringify(parsedCollections));
+      }
+
+      const mapCollectionToCategory = (col?: Collection): string => {
+        if (!col) return "Katan Silk";
+        const key = `${col.slug} ${col.name}`.toLowerCase();
+        if (key.includes("katan")) return "Katan Silk";
+        if (key.includes("shikargah")) return "Shikargah";
+        if (key.includes("tanchoi")) return "Tanchoi";
+        if (key.includes("organza") || key.includes("kora")) return "Organza / Kora";
+        if (key.includes("tissue")) return "Tissue";
+        return col.name;
+      };
+
+      if (dbSarees) {
+        const activeCollections = parsedCollections.length > 0 ? parsedCollections : collections;
+        const activeArtisans = parsedArtisans.length > 0 ? parsedArtisans : artisans;
+        const onlineSarees = dbSarees
+          .filter((s: any) => s.is_active !== false && s.sell_online === true)
+          .map((s: any) => {
+            const col = activeCollections.find((c) => c.id === s.collection_id);
+            const artisan = activeArtisans.find((a) => a.id === s.artisan_id);
+            return {
+              ...s,
+              price: Number(s.price ?? 0),
+              originalPrice: s.originalPrice ?? (s.original_price != null ? Number(s.original_price) : undefined),
+              rating: Number(s.rating ?? 0),
+              reviewsCount: Number(s.reviewsCount ?? s.reviews_count ?? 0),
+              images: Array.isArray(s.images) ? s.images : [],
+              category: s.category || mapCollectionToCategory(col),
+              color: s.color || (Array.isArray(s.colors) && s.colors.length > 0 ? s.colors[0] : ""),
+              zariType: s.zariType || s.zari_type || "Pure Gold Zari",
+              weavingTechnique: s.weavingTechnique || s.weaving_technique || "Kadwa Handloom",
+              weaverName: s.weaverName || artisan?.name,
+              weaverVillage: s.weaverVillage || artisan?.village,
+              weaverStorySnippet:
+                s.weaverStorySnippet || (artisan?.story ? `${artisan.story.slice(0, 150)}...` : undefined),
+              drapeRecommendation: s.drapeRecommendation || s.drape_recommendation || "",
+              isBestseller: Boolean(s.isBestseller ?? s.is_bestseller),
+              isFeatured: Boolean(s.isFeatured ?? s.is_featured),
+              isNew: Boolean(s.isNew ?? s.is_new),
+              specifications: s.specifications ?? {
+                length: s.spec_length || "5.5 Meters",
+                width: s.spec_width || "45 Inches",
+                blousePiece: s.spec_blouse || "80 cm unstitched running brocade",
+                washCare: s.spec_wash_care || "Dry clean only",
+                origin: s.spec_origin || "Varanasi, India",
+              },
+            };
+          });
+        setSarees(onlineSarees as any[]);
+        localStorage.setItem("art_anchal_sarees", JSON.stringify(onlineSarees));
       }
       
       // Update cache timestamp
@@ -253,12 +307,7 @@ export default function App() {
                     u.user_metadata?.name ||
                     (u.email ? u.email.split("@")[0] : "Guest"),
                   avatar_url: u.user_metadata?.avatar_url || null,
-                  source:
-                    u.app_metadata?.provider === "google"
-                      ? "google"
-                      : u.app_metadata?.provider === "phone"
-                      ? "phone"
-                      : "online",
+                  source: "online",
                 },
                 { onConflict: "auth_user_id", ignoreDuplicates: false }
               );
@@ -282,8 +331,9 @@ export default function App() {
 
               const isAdmin = profile?.is_admin === true;
 
-              const newSession = {
+              const newSession: UserSession = {
                 id: u.id,
+                profile_id: profile?.id,
                 name: profile?.name || u.email?.split("@")[0] || "Guest",
                 email: u.email || "",
                 is_admin: isAdmin,

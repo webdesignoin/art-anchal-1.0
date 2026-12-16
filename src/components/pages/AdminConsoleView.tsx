@@ -7,8 +7,8 @@
  */
 
 import React, { useState, useEffect, FormEvent, useRef } from "react";
-import { ViewState } from "../../types";
-import { supabase, isMock } from "../../lib/supabase";
+import { ViewState, UserSession } from "../../types";
+import { supabase, isMock, resolveProfileId } from "../../lib/supabase";
 import {
   Plus, Edit, Trash2, Users, ShoppingBag, FileText, PhoneCall,
   TrendingUp, Printer, ArrowLeft, CheckCircle, RefreshCw, Lock,
@@ -25,7 +25,7 @@ import InvoiceDocument, { InvoiceData } from "../InvoiceDocument";
 import { useLanguage } from "../../context/LanguageContext";
 
 interface AdminConsoleViewProps {
-  userSession: { id?: string; name: string; email: string; is_admin?: boolean } | null;
+  userSession: UserSession | null;
   setUserSession: (session: any) => void;
   setView: (view: ViewState) => void;
   refreshCatalog: (force?: boolean) => Promise<void>;
@@ -609,9 +609,10 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
   const handleAddInteraction = async (e: FormEvent) => {
     e.preventDefault();
     if (!selectedLead || !newInteractionNote.trim()) return;
+    const adminProfileId = await resolveProfileId(userSession);
     const { error } = await supabase.from("lead_interactions").insert({
       lead_id: selectedLead.id,
-      admin_id: userSession?.id || null,
+      admin_id: adminProfileId,
       notes: newInteractionNote,
       channel: interactionChannel,
     });

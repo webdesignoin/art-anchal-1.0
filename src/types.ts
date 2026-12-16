@@ -93,6 +93,15 @@ export interface SavedAddress {
   zip: string;
 }
 
+export interface UserSession {
+  id?: string;
+  profile_id?: string;
+  name: string;
+  email: string;
+  is_admin?: boolean;
+  phone?: string;
+}
+
 export interface DbProfile {
   id: string;
   auth_user_id?: string | null;
@@ -114,10 +123,13 @@ export interface DbLead {
   name: string;
   email?: string | null;
   phone?: string | null;
-  sitting_type: 'bridal' | 'heritage' | 'standard' | 'general' | 'whatsapp_video';
-  note?: string | null;
-  source: 'online' | 'offline';
-  status: 'new' | 'contacted' | 'scheduled' | 'won' | 'lost';
+  interest?: string | null;
+  message?: string | null;
+  source: string;
+  status: 'new' | 'contacted' | 'qualified' | 'scheduled' | 'won' | 'lost';
+  assigned_to?: string | null;
+  admin_notes?: string | null;
+  followed_up_at?: string | null;
   created_at: string;
   updated_at: string;
   profile_name?: string;
@@ -165,6 +177,8 @@ export interface DbOrder {
   is_offline: boolean;
   notes?: string | null;
   invoice_number?: string | null;
+  tracking_number?: string | null;
+  shipping_carrier?: string | null;
   created_at: string;
   updated_at: string;
   // Joined relations (not DB columns — from select with joins)

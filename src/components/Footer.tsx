@@ -5,7 +5,21 @@
 
 import React, { useState, FormEvent } from "react";
 import { ViewState } from "../types";
-import { ArrowRight, Instagram, Facebook, ShieldCheck, Gem, UserCheck, CheckCircle2 } from "lucide-react";
+import { ArrowRight, ShieldCheck, Gem, UserCheck, CheckCircle2 } from "lucide-react";
+
+const InstagramIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+  </svg>
+);
+
+const FacebookIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+  </svg>
+);
 import { useLanguage } from "../context/LanguageContext";
 
 interface FooterProps {
@@ -199,10 +213,10 @@ export default function Footer({ setView }: FooterProps) {
           </h4>
           <div className="flex items-center gap-4 mb-8">
             <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="p-3 bg-brand-sand/10 hover:bg-brand-gold text-brand-gold hover:text-brand-maroon rounded-full transition-all duration-300">
-              <Instagram className="w-5 h-5" />
+              <InstagramIcon className="w-5 h-5" />
             </a>
             <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="p-3 bg-brand-sand/10 hover:bg-brand-gold text-brand-gold hover:text-brand-maroon rounded-full transition-all duration-300">
-              <Facebook className="w-5 h-5" />
+              <FacebookIcon className="w-5 h-5" />
             </a>
           </div>
           <address className="not-italic space-y-2">

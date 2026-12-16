@@ -4,17 +4,25 @@
  */
 
 import React, { useState, useEffect } from "react";
-import { ViewState, DbOrder, DbProfile, Saree } from "../../types";
-import { supabase, isMock } from "../../lib/supabase";
+import { ViewState, DbOrder, DbProfile, Saree, UserSession } from "../../types";
+import { supabase, isMock, resolveProfileId } from "../../lib/supabase";
 import { 
-  Heart, CreditCard, User, Package, Bell, MapPin, Instagram, Phone, 
+  Heart, CreditCard, User, Package, Bell, MapPin, Phone, 
   LogOut, ArrowRight, Settings, CheckCircle, Truck, Tag, Award, 
   ShoppingBag, Sparkles, ChevronRight, X, Calendar, Share2, Printer
 } from "lucide-react";
+
+const InstagramIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+  </svg>
+);
 import { useLanguage } from "../../context/LanguageContext";
 
 interface UserProfileViewProps {
-  userSession: { id?: string; name: string; email: string; is_admin?: boolean; phone?: string } | null;
+  userSession: UserSession | null;
   setView: (view: ViewState) => void;
   setUserSession: (session: any) => void;
   wishlist?: Saree[];
@@ -106,15 +114,17 @@ export default function UserProfileView({
   const fetchOrders = async () => {
     setOrdersLoading(true);
     try {
-      if (!userSession?.id) return;
-      // Filter by profile_id so each user only sees their own orders.
-      // RLS on the orders table provides the backend guard; this adds a
-      // client-side filter so the query returns the right rows even in
-      // environments where RLS isn't fully configured yet.
+      if (!userSession) return;
+      // orders.profile_id references public.profiles(id), not auth.users(id)
+      const profileId = profile.id || (await resolveProfileId(userSession));
+      if (!profileId) {
+        setOrders([]);
+        return;
+      }
       const { data, error } = await supabase
         .from("orders")
         .select("*, items:order_items(*)")
-        .eq("profile_id", userSession.id)
+        .eq("profile_id", profileId)
         .order("created_at", { ascending: false });
 
       if (error) console.warn("fetchOrders error:", error.message);
@@ -402,7 +412,7 @@ export default function UserProfileView({
                     <div className="space-y-1 sm:max-w-[50%]">
                       <label className="text-[10px] uppercase font-bold text-brand-maroon">Instagram Handle</label>
                       <div className="relative">
-                        <Instagram className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-pink-600" />
+                        <InstagramIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-pink-600" />
                         <input type="text" placeholder="@username" value={profile.instagram || ""} onChange={e => setProfile({...profile, instagram: e.target.value})}
                           className="w-full bg-brand-sand/10 border border-brand-gold/20 pl-10 pr-3 py-2.5 text-xs text-brand-maroon focus:outline-none focus:border-brand-maroon" />
                       </div>

@@ -25,3 +25,7 @@ patch_user_fetch.cjs
 # OS specific
 Thumbs.db
 Desktop.ini
+
+# Bulk raw & generated saree image assets (uploaded to Supabase Storage)
+raw-sarees/
+generated-sarees/

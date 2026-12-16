@@ -275,7 +275,7 @@ export default function AdminFinanceTab({
       // 2. Insert Purchase Line Items & update/create Sarees
       const purchaseItemsToInsert = [];
       for (const item of purchaseLineItems) {
-        let resolvedSareeId = item.saree_id;
+        let resolvedSareeId: string | null = item.saree_id;
         if (item.saree_id === 'new' || !item.saree_id) {
           // Create new saree with placeholder details
           const { data: newSareeData, error: newSareeError } = await supabase.from("sarees").insert({

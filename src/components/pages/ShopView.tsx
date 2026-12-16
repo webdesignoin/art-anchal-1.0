@@ -4,9 +4,9 @@
  */
 
 import React, { useState, useMemo, useEffect, FormEvent } from "react";
-import { ViewState, Saree, FilterState } from "../../types";
+import { ViewState, Saree, FilterState, UserSession } from "../../types";
 import { Filter, SlidersHorizontal, Heart, Grid, List, RefreshCw, Star, ArrowRight, Video, CheckCircle2, MessageSquare } from "lucide-react";
-import { supabase } from "../../lib/supabase";
+import { supabase, resolveProfileId } from "../../lib/supabase";
 import { useLanguage } from "../../context/LanguageContext";
 
 interface ShopViewProps {
@@ -20,8 +20,8 @@ interface ShopViewProps {
   selectedCategory: string | null;
   setSelectedCategory: (cat: string | null) => void;
   sarees: Saree[];
-  userSession: { id?: string; name: string; email: string; is_admin?: boolean; phone?: string } | null;
-  setUserSession: (session: { id?: string; name: string; email: string; is_admin?: boolean; phone?: string } | null) => void;
+  userSession: UserSession | null;
+  setUserSession: (session: UserSession | null) => void;
 }
 
 const CATEGORIES = ["All", "Katan Silk", "Shikargah", "Tanchoi", "Organza / Kora", "Tissue"];
@@ -50,7 +50,7 @@ export default function ShopView({
   const [activeZari, setActiveZari] = useState<string>("All");
   const [activeWeave, setActiveWeave] = useState<string>("All");
   const [activeColor, setActiveColor] = useState<string>("All");
-  const [maxPrice, setMaxPrice] = useState<number>(250000);
+  const [maxPrice, setMaxPrice] = useState<number>(9000);
   const [sortBy, setSortBy] = useState<string>("featured");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
@@ -79,14 +79,13 @@ export default function ShopView({
     setBookingLoading(true);
     setBookingError("");
     try {
+      const profileId = await resolveProfileId(userSession);
       const { error } = await supabase.from("leads").insert({
-        profile_id: userSession?.id || null,
+        profile_id: profileId,
         name: bookingName.trim(),
         phone: bookingPhone.trim(),
         email: userSession?.email || null,
-        sitting_type: "whatsapp_video",
         interest: "WhatsApp Video Shopping",
-        note: bookingNote.trim() || "Requested video shopping slot from Shop Page empty state.",
         message: bookingNote.trim() || "Requested video shopping slot from Shop Page empty state.",
         source: "online",
         status: "new"
@@ -101,18 +100,21 @@ export default function ShopView({
       let currentPhone = bookingPhone.trim();
 
       // Vice versa: Update database profile and local session state if logged in
-      if (userSession?.id) {
+      if (userSession && (userSession.id || profileId)) {
         try {
-          await supabase
-            .from("profiles")
-            .update({
-              name: currentName,
-              phone: currentPhone,
-            })
-            .eq("id", userSession.id);
+          const query = supabase.from("profiles").update({
+            name: currentName,
+            phone: currentPhone,
+          });
+          if (profileId) {
+            await query.eq("id", profileId);
+          } else if (userSession?.id) {
+            await query.eq("auth_user_id", userSession.id);
+          }
 
           const updatedSession = {
             ...userSession,
+            profile_id: profileId ?? userSession?.profile_id,
             name: currentName,
             phone: currentPhone,
           };
@@ -147,7 +149,7 @@ export default function ShopView({
     setActiveZari("All");
     setActiveWeave("All");
     setActiveColor("All");
-    setMaxPrice(250000);
+    setMaxPrice(9000);
     setInitialSearchQuery("");
   };
 
@@ -192,16 +194,30 @@ export default function ShopView({
   };
 
   return (
-    <div className="bg-[#FDFBF7] min-h-screen py-12 px-4 sm:px-6 lg:px-8 font-sans" id="shop-view-wrapper">
-      <div className="max-w-7xl mx-auto space-y-12">
+    <div className="bg-[#FDFBF7] min-h-screen py-5 sm:py-12 px-3 sm:px-6 lg:px-8 font-sans" id="shop-view-wrapper">
+      <div className="max-w-7xl mx-auto space-y-5 sm:space-y-12">
         
         {/* Editorial Page Header */}
-        <div className="text-center space-y-3 pb-8 border-b border-brand-gold/15">
-          <span className="text-[11px] font-sans tracking-[0.2em] uppercase text-brand-gold font-bold">{t("hero_title")}</span>
-          <h1 className="serif-heading text-3xl sm:text-5xl text-brand-maroon font-serif font-light">{t("shop_title")}</h1>
-          <p className="text-xs text-brand-warm-gray max-w-lg mx-auto leading-relaxed">
+        <div className="text-center space-y-2 sm:space-y-3 pb-4 sm:pb-8 border-b border-brand-gold/15">
+          <span className="text-[10px] sm:text-[11px] font-sans tracking-[0.2em] uppercase text-brand-gold font-bold">{t("hero_title")}</span>
+          <h1 className="serif-heading text-2xl sm:text-5xl text-brand-maroon font-serif font-light">{t("shop_title")}</h1>
+          <p className="text-[11px] sm:text-xs text-brand-warm-gray max-w-lg mx-auto leading-relaxed line-clamp-2 sm:line-clamp-none">
             {t("shop_desc")}
           </p>
+          <div className="pt-1 sm:pt-2">
+            <a
+              href={`https://wa.me/917525051124?text=${encodeURIComponent(
+                "Hello Art & Anchal, I would love to join a live Video Call Showroom tour of your Banarasi sarees!"
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 bg-brand-maroon hover:bg-brand-maroon/90 text-brand-ivory border border-brand-gold/40 text-[10px] sm:text-[11px] uppercase tracking-widest font-bold py-2 px-4 sm:py-2.5 sm:px-6 rounded-sm shadow-sm transition-all duration-300"
+              id="shop-video-showroom-btn"
+            >
+              <Video className="w-3.5 h-3.5 text-brand-gold" />
+              <span>{language === "hi" ? "वीडियो कॉल शोरूम" : "Video Call Showroom"}</span>
+            </a>
+          </div>
         </div>
 
         {/* Search status summary if searchable */}
@@ -229,7 +245,7 @@ export default function ShopView({
         )}
 
         {/* Layout: Sidebar Filters + Saree Grid */}
-        <div className="flex flex-col lg:flex-row gap-10">
+        <div className="flex flex-col lg:flex-row gap-5 lg:gap-10">
           
           {/* Static Desktop Sidebar Filters */}
           <aside className="hidden lg:block w-64 flex-shrink-0 space-y-8 animate-fade-in" id="desktop-sidebar-filters">
@@ -343,17 +359,17 @@ export default function ShopView({
                 </div>
                 <input
                   type="range"
-                  min="40000"
-                  max="250000"
-                  step="5000"
+                  min="2000"
+                  max="9000"
+                  step="250"
                   value={maxPrice}
                   onChange={(e) => setMaxPrice(Number(e.target.value))}
                   className="w-full accent-brand-maroon cursor-pointer"
                   id="price-range-slider"
                 />
                 <div className="flex justify-between text-[11px] text-brand-warm-gray">
-                  <span>₹40,000</span>
-                  <span>{language === "hi" ? "₹२.५ लाख" : "₹2.5 Lacs"}</span>
+                  <span>₹2,000</span>
+                  <span>{language === "hi" ? "₹९,०००" : "₹9,000"}</span>
                 </div>
               </div>
 
@@ -361,29 +377,29 @@ export default function ShopView({
           </aside>
 
           {/* Right Section: Catalog Controls & Grid */}
-          <main className="flex-1 space-y-8">
+          <main className="flex-1 space-y-4 sm:space-y-8">
             
             {/* Catalog Toolbar controls */}
-            <div className="flex flex-col sm:flex-row justify-between items-center bg-brand-sand/30 border border-brand-gold/15 p-4 gap-4">
-              <div className="flex items-center space-x-4 text-xs text-brand-warm-gray">
+            <div className="flex flex-wrap sm:flex-nowrap justify-between items-center bg-brand-sand/30 border border-brand-gold/15 p-2.5 sm:p-4 gap-2 sm:gap-4">
+              <div className="flex items-center space-x-2.5 sm:space-x-4 text-[11px] sm:text-xs text-brand-warm-gray">
                 <button
                   onClick={() => setShowMobileFilters(true)}
-                  className="lg:hidden flex items-center space-x-1.5 border border-brand-gold/30 px-3 py-1.5 hover:text-brand-maroon cursor-pointer"
+                  className="lg:hidden flex items-center space-x-1.5 border border-brand-gold/30 px-2.5 py-1.5 hover:text-brand-maroon cursor-pointer text-[11px]"
                   id="mobile-filters-trigger"
                 >
-                  <Filter className="w-4 h-4" />
-                  <span>{language === "hi" ? "ड्रेप फ़िल्टर" : "Drape Filters"}</span>
+                  <Filter className="w-3.5 h-3.5" />
+                  <span>{language === "hi" ? "फ़िल्टर" : "Filters"}</span>
                 </button>
-                <span>{t("shop_showing")} <strong>{filteredSarees.length}</strong> {t("shop_sarees_count")}</span>
+                <span><strong>{filteredSarees.length}</strong> {t("shop_sarees_count")}</span>
               </div>
 
               {/* Sorting */}
-              <div className="flex items-center space-x-2 text-xs">
-                <span className="text-brand-warm-gray">{t("shop_sort")}</span>
+              <div className="flex items-center space-x-1.5 sm:space-x-2 text-[11px] sm:text-xs">
+                <span className="text-brand-warm-gray hidden sm:inline">{t("shop_sort")}</span>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="bg-brand-ivory border border-brand-gold/20 text-brand-maroon py-1.5 px-3 focus:outline-none focus:border-brand-maroon text-xs cursor-pointer rounded-none"
+                  className="bg-brand-ivory border border-brand-gold/20 text-brand-maroon py-1 sm:py-1.5 px-2 sm:px-3 focus:outline-none focus:border-brand-maroon text-[11px] sm:text-xs cursor-pointer rounded-none"
                   id="sort-select-menu"
                 >
                   <option value="featured">{t("shop_sort_featured")}</option>
@@ -513,7 +529,7 @@ export default function ShopView({
               </div>
             ) : (
               /* Core Saree grid */
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-8">
                 {filteredSarees.map((saree) => {
                   const pricing = new Intl.NumberFormat("en-IN", {
                     style: "currency",
@@ -537,38 +553,39 @@ export default function ShopView({
                       className="group relative bg-[#FDFBF7] border border-brand-gold/15 flex flex-col justify-between hover:shadow-lg transition-transform"
                     >
                       {/* Interactive Visual cover wrap */}
-                      <div className="relative aspect-[3/4] overflow-hidden bg-brand-sand">
+                      <div className="relative aspect-[4/5] sm:aspect-[3/4] overflow-hidden bg-brand-sand">
                         <img
                           src={saree.images[0]}
                           alt={`${saree.name} - Handwoven Pure Silk ${saree.category} Banarasi Saree`}
                           className="w-full h-full object-cover group-hover:scale-[1.02] transition duration-500 cursor-pointer"
                           onClick={() => handleSareeClick(saree.id)}
                           referrerPolicy="no-referrer"
+                          loading="lazy"
                         />
 
                         {/* Top Ribbon badges */}
                         {saree.isNew && (
-                          <span className="absolute top-2.5 left-2.5 bg-brand-gold text-brand-ivory text-[8px] font-bold tracking-wider uppercase px-2 py-0.5">
+                          <span className="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 bg-brand-gold text-brand-ivory text-[7px] sm:text-[8px] font-bold tracking-wider uppercase px-1.5 sm:px-2 py-0.5">
                             {t("shop_new_motif")}
                           </span>
                         )}
 
                         {/* Love Interaction Icon */}
-                        <div className="absolute top-2.5 right-2.5 flex flex-col gap-2 z-10">
+                        <div className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 flex flex-col gap-2 z-10">
                           <button
                             onClick={() => toggleFavorite(saree)}
-                            className="p-2 bg-brand-ivory/90 border border-brand-gold/20 hover:border-brand-maroon hover:bg-brand-maroon hover:text-brand-ivory text-brand-maroon rounded-full transition duration-300 cursor-pointer shadow-xs"
+                            className="p-1.5 sm:p-2 bg-brand-ivory/90 border border-brand-gold/20 hover:border-brand-maroon hover:bg-brand-maroon hover:text-brand-ivory text-brand-maroon rounded-full transition duration-300 cursor-pointer shadow-xs"
                             title={isFaved ? "Remove from wishlist" : "Add to wishlist"}
                             id={`shop-wishlist-action-${saree.id}`}
                           >
-                            <Heart className={`w-3.5 h-3.5 transition-colors ${isFaved ? "fill-brand-maroon stroke-brand-maroon" : ""}`} />
+                            <Heart className={`w-3 h-3 sm:w-3.5 sm:h-3.5 transition-colors ${isFaved ? "fill-brand-maroon stroke-brand-maroon" : ""}`} />
                           </button>
                         </div>
 
                         {/* Slide-Up Quick View trigger */}
                         <button
                           onClick={() => setQuickViewSaree(saree)}
-                          className="absolute bottom-0 w-full bg-brand-maroon/90 text-brand-ivory text-[10px] tracking-widest uppercase py-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300 font-sans hover:bg-brand-maroon cursor-pointer"
+                          className="hidden sm:block absolute bottom-0 w-full bg-brand-maroon/90 text-brand-ivory text-[10px] tracking-widest uppercase py-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300 font-sans hover:bg-brand-maroon cursor-pointer"
                           id={`shop-quickview-btn-${saree.id}`}
                         >
                           {t("shop_quickview")}
@@ -576,29 +593,29 @@ export default function ShopView({
                       </div>
 
                       {/* Name tags */}
-                      <div className="p-4 bg-[#FDFBF7]">
-                        <div className="text-[9px] text-brand-gold tracking-[0.1em] uppercase font-sans mb-1 flex items-center justify-between">
-                          <span>{t("cat_" + saree.category, saree.category)}</span>
-                          <span className="text-[10px] font-medium flex items-center gap-1 text-brand-maroon/80 font-serif">
+                      <div className="p-2.5 sm:p-4 bg-[#FDFBF7]">
+                        <div className="text-[8px] sm:text-[9px] text-brand-gold tracking-[0.08em] sm:tracking-[0.1em] uppercase font-sans mb-0.5 sm:mb-1 flex items-center justify-between gap-1">
+                          <span className="truncate">{t("cat_" + saree.category, saree.category)}</span>
+                          <span className="text-[9px] sm:text-[10px] font-medium flex items-center gap-0.5 sm:gap-1 text-brand-maroon/80 font-serif flex-shrink-0">
                             <Star className="w-2.5 h-2.5 fill-brand-gold text-brand-gold" /> {saree.rating}
                           </span>
                         </div>
 
                         <h3
                           onClick={() => handleSareeClick(saree.id)}
-                          className="font-serif text-sm font-medium text-brand-maroon hover:text-brand-gold cursor-pointer line-clamp-1 transition duration-200"
+                          className="font-serif text-xs sm:text-sm font-medium text-brand-maroon hover:text-brand-gold cursor-pointer line-clamp-1 transition duration-200"
                         >
                           {saree.name}
                         </h3>
 
-                        <p className="text-[10px] text-brand-warm-gray mt-0.5 font-sans mb-3 select-none">
+                        <p className="text-[9px] sm:text-[10px] text-brand-warm-gray mt-0.5 font-sans mb-1.5 sm:mb-3 select-none line-clamp-1">
                           {t("weave_" + saree.weavingTechnique, saree.weavingTechnique)} • {t("zari_" + saree.zariType, saree.zariType)}
                         </p>
 
-                        <div className="flex items-baseline space-x-2 border-t border-brand-gold/10 pt-2.5">
-                          <span className="text-xs font-mono font-bold text-brand-maroon">{pricing}</span>
+                        <div className="flex items-baseline space-x-1.5 sm:space-x-2 border-t border-brand-gold/10 pt-1.5 sm:pt-2.5">
+                          <span className="text-[11px] sm:text-xs font-mono font-bold text-brand-maroon">{pricing}</span>
                           {originalPricing && (
-                            <span className="text-[10px] font-mono text-brand-warm-gray line-through">
+                            <span className="text-[9px] sm:text-[10px] font-mono text-brand-warm-gray line-through">
                               {originalPricing}
                             </span>
                           )}
@@ -683,7 +700,7 @@ export default function ShopView({
               </div>
 
               {/* Palette */}
-              <div className="space-y-4">
+              <div className="space-y-4 mb-8">
                 <h4 className="text-xs font-semibold tracking-wider text-brand-maroon uppercase">{t("shop_color")}</h4>
                 <div className="space-y-2">
                   {COLORS.map((col) => (
@@ -695,6 +712,29 @@ export default function ShopView({
                       {t("color_" + col, col)}
                     </button>
                   ))}
+                </div>
+              </div>
+
+              {/* Mobile Price Boundary */}
+              <div className="space-y-3">
+                <div className="flex justify-between items-baseline">
+                  <h4 className="text-xs font-semibold tracking-wider text-brand-maroon uppercase">{t("shop_price")}</h4>
+                  <span className="text-xs font-mono font-bold text-brand-maroon">
+                    {new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(maxPrice)}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="2000"
+                  max="9000"
+                  step="250"
+                  value={maxPrice}
+                  onChange={(e) => setMaxPrice(Number(e.target.value))}
+                  className="w-full accent-brand-maroon cursor-pointer"
+                />
+                <div className="flex justify-between text-[11px] text-brand-warm-gray">
+                  <span>₹2,000</span>
+                  <span>{language === "hi" ? "₹९,०००" : "₹9,000"}</span>
                 </div>
               </div>
             </div>

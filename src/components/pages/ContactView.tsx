@@ -4,14 +4,14 @@
  */
 
 import React, { useState, FormEvent } from "react";
-import { ViewState } from "../../types";
+import { ViewState, UserSession } from "../../types";
 import { FAQS } from "../../data/sarees";
 import { Mail, Phone, MapPin, Calendar, Clock, HelpCircle, ChevronRight, ChevronDown } from "lucide-react";
-import { supabase } from "../../lib/supabase";
+import { supabase, resolveProfileId } from "../../lib/supabase";
 import { useLanguage } from "../../context/LanguageContext";
 
 interface ContactViewProps {
-  userSession?: { id?: string; name: string; email: string } | null;
+  userSession?: UserSession | null;
 }
 
 export default function ContactView({ userSession }: ContactViewProps) {
@@ -32,13 +32,19 @@ export default function ContactView({ userSession }: ContactViewProps) {
     if (formInp.name && formInp.email) {
       setErrorMsg("");
       try {
+        const sittingLabels: Record<string, string> = {
+          bridal: "Bridal Trousseau Showcase",
+          heritage: "Heritage Collectors Showcase",
+          standard: "Festive Styling Consultation",
+        };
+        const profileId = await resolveProfileId(userSession);
         const { error } = await supabase.from("leads").insert({
-          profile_id: userSession?.id || null,
+          profile_id: profileId,
           name: formInp.name,
           email: formInp.email,
           phone: formInp.phone || null,
-          sitting_type: formInp.sittingType,
-          note: formInp.note || null,
+          interest: sittingLabels[formInp.sittingType] || formInp.sittingType,
+          message: formInp.note || null,
           source: "online",
           status: "new"
         });

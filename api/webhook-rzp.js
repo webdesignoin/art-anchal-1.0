@@ -47,15 +47,14 @@ export default async function handler(req, res) {
         
         const supabase = createClient(supabaseUrl, supabaseKey);
 
-        // Update the order — support both original and migrated schema fields
+        // Update the order against public.orders schema columns
         const { error } = await supabase
           .from('orders')
           .update({
-            status: 'confirmed',              // Valid in order_status enum
-            is_paid: true,                    // Original schema field
-            payment_ref: razorpayPaymentId,   // Original schema field
-            payment_status: 'paid',           // Migration-added field
-            tracking_number: razorpayPaymentId, // Migration-added field
+            status: 'confirmed',
+            is_paid: true,
+            payment_ref: razorpayPaymentId,
+            transaction_id: razorpayPaymentId,
           })
           .eq('tracking_number', razorpayOrderId);
           

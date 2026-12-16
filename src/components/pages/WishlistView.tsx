@@ -60,7 +60,7 @@ export default function WishlistView({
           </div>
         ) : (
           /* Wishlist Items Grid */
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
             {wishlist.map((saree) => {
               const priceVal = new Intl.NumberFormat("en-IN", {
                 style: "currency",
@@ -74,7 +74,7 @@ export default function WishlistView({
                   className="group relative bg-[#FDFBF7] border border-brand-gold/15 flex flex-col justify-between"
                 >
                   {/* Saree cover */}
-                  <div className="relative aspect-3/4 overflow-hidden bg-brand-sand">
+                  <div className="relative aspect-[4/5] sm:aspect-3/4 overflow-hidden bg-brand-sand">
                     <img
                       src={saree.images[0]}
                       alt={saree.name}
@@ -86,17 +86,17 @@ export default function WishlistView({
                     {/* Unlove action button */}
                     <button
                       onClick={() => toggleFavorite(saree)}
-                      className="absolute top-2.5 right-2.5 p-2 bg-brand-ivory hover:bg-brand-sand border border-brand-gold/20 text-[#B64545] rounded-full transition cursor-pointer shadow-sm"
+                      className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 p-1.5 sm:p-2 bg-brand-ivory hover:bg-brand-sand border border-brand-gold/20 text-[#B64545] rounded-full transition cursor-pointer shadow-sm"
                       title="Remove from wishlist"
                       id={`unwishlist-btn-${saree.id}`}
                     >
-                      <Heart className="w-3.5 h-3.5 fill-[#B64545] stroke-[#B64545]" />
+                      <Heart className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-[#B64545] stroke-[#B64545]" />
                     </button>
 
                     {/* Direct quicklook slider hook */}
                     <button
                       onClick={() => setQuickViewSaree(saree)}
-                      className="absolute bottom-0 w-full bg-brand-maroon/95 text-brand-ivory text-[10px] tracking-widest uppercase py-3 opacity-0 group-hover:opacity-100 transition-all duration-300 font-medium hover:bg-brand-maroon cursor-pointer"
+                      className="hidden sm:block absolute bottom-0 w-full bg-brand-maroon/95 text-brand-ivory text-[10px] tracking-widest uppercase py-3 opacity-0 group-hover:opacity-100 transition-all duration-300 font-medium hover:bg-brand-maroon cursor-pointer"
                       id={`wishlist-quickview-${saree.id}`}
                     >
                       Quick Design View
@@ -104,19 +104,19 @@ export default function WishlistView({
                   </div>
 
                   {/* details text */}
-                  <div className="p-4 bg-[#FDFBF7]">
-                    <span className="text-[9px] text-brand-gold tracking-wider uppercase block font-sans mb-1">{saree.category}</span>
+                  <div className="p-2.5 sm:p-4 bg-[#FDFBF7]">
+                    <span className="text-[8px] sm:text-[9px] text-brand-gold tracking-wider uppercase block font-sans mb-0.5 sm:mb-1 truncate">{saree.category}</span>
                     <h3
                       onClick={() => handleSareeClick(saree.id)}
-                      className="font-serif text-sm font-semibold text-brand-maroon hover:text-brand-gold cursor-pointer line-clamp-1 transition duration-200"
+                      className="font-serif text-xs sm:text-sm font-semibold text-brand-maroon hover:text-brand-gold cursor-pointer line-clamp-1 transition duration-200"
                     >
                       {saree.name}
                     </h3>
-                    <p className="text-[10px] text-brand-warm-gray mt-0.5 mb-2 font-sans select-none">
+                    <p className="text-[9px] sm:text-[10px] text-brand-warm-gray mt-0.5 mb-1.5 sm:mb-2 font-sans select-none line-clamp-1">
                       By {saree.weaverName}
                     </p>
 
-                    <p className="text-xs font-mono font-bold text-brand-maroon border-t border-brand-gold/10 pt-2">{priceVal}</p>
+                    <p className="text-[11px] sm:text-xs font-mono font-bold text-brand-maroon border-t border-brand-gold/10 pt-1.5 sm:pt-2">{priceVal}</p>
                   </div>
 
                 </div>
