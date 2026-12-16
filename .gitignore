@@ -29,3 +29,5 @@ Desktop.ini
 # Bulk raw & generated saree image assets (uploaded to Supabase Storage)
 raw-sarees/
 generated-sarees/
+__pycache__/
+*.pyc

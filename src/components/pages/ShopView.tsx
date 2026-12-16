@@ -179,10 +179,13 @@ export default function ShopView({
 
       return true;
     }).sort((a, b) => {
-      if (sortBy === "price-asc") return a.price - b.price;
-      if (sortBy === "price-desc") return b.price - a.price;
-      if (sortBy === "rating") return b.rating - a.rating;
-      // Featured / default: bestsellers first, then new arrivals, then price
+      const aImgCount = Array.isArray(a.images) ? a.images.filter(Boolean).length : 0;
+      const bImgCount = Array.isArray(b.images) ? b.images.filter(Boolean).length : 0;
+      if (sortBy === "price-asc") return a.price - b.price || bImgCount - aImgCount;
+      if (sortBy === "price-desc") return b.price - a.price || bImgCount - aImgCount;
+      if (sortBy === "rating") return b.rating - a.rating || bImgCount - aImgCount;
+      // Default ("featured"): products with more images first, then bestsellers, then new arrivals
+      if (bImgCount !== aImgCount) return bImgCount - aImgCount;
       return (b.isBestseller ? 2 : 0) + (b.isNew ? 1 : 0) - (a.isBestseller ? 2 : 0) - (a.isNew ? 1 : 0);
     });
   }, [sarees, activeCategory, activeZari, activeWeave, activeColor, maxPrice, initialSearchQuery, sortBy]);

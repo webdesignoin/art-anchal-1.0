@@ -46,6 +46,7 @@ export default function ProductDetailView({
 }: ProductDetailViewProps) {
   const { language, t } = useLanguage();
   const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [dragOffsetX, setDragOffsetX] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [stitchingChoice, setStitchingChoice] = useState("unstitched");
   const [customMeasurements, setCustomMeasurements] = useState("");
@@ -53,11 +54,14 @@ export default function ProductDetailView({
   const [addedPulse, setAddedPulse] = useState(false);
   const [showStickyBar, setShowStickyBar] = useState(false);
   const [showLightbox, setShowLightbox] = useState(false);
-  
+
   // Accordion state
   const [openAccordion, setOpenAccordion] = useState<"specs" | "heritage" | "care" | null>("specs");
 
   const ctaRef = useRef<HTMLDivElement>(null);
+  const dragStartXRef = useRef<number | null>(null);
+  const didDragRef = useRef(false);
+  const lightboxTouchStartXRef = useRef<number | null>(null);
 
   // Monitor sticky bar state (show only when CTA is scrolled off-screen; on desktop only after scrolling past it)
   useEffect(() => {
@@ -140,6 +144,7 @@ export default function ProductDetailView({
   };
 
   const handleZoomMove = (e: MouseEvent<HTMLDivElement>) => {
+    if (dragStartXRef.current !== null) return;
     const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - left) / width) * 100;
     const y = ((e.clientY - top) / height) * 100;
@@ -152,8 +157,52 @@ export default function ProductDetailView({
   };
 
   const handleZoomLeave = () => setZoomStyle({ display: "none" });
-  const goPrev = () => setActiveImageIdx(i => (i - 1 + images.length) % images.length);
-  const goNext = () => setActiveImageIdx(i => (i + 1) % images.length);
+  const goPrev = () => setActiveImageIdx(i => (images.length > 0 ? (i - 1 + images.length) % images.length : 0));
+  const goNext = () => setActiveImageIdx(i => (images.length > 0 ? (i + 1) % images.length : 0));
+
+  useEffect(() => {
+    setActiveImageIdx(0);
+    setDragOffsetX(0);
+  }, [saree.id]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (images.length > 1) {
+        if (e.key === "ArrowLeft") goPrev();
+        if (e.key === "ArrowRight") goNext();
+      }
+      if (e.key === "Escape" && showLightbox) setShowLightbox(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [images.length, showLightbox]);
+
+  const handleGalleryPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (images.length <= 1) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    dragStartXRef.current = e.clientX;
+    didDragRef.current = false;
+  };
+
+  const handleGalleryPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragStartXRef.current === null || images.length <= 1) return;
+    const dx = e.clientX - dragStartXRef.current;
+    if (Math.abs(dx) > 6) {
+      didDragRef.current = true;
+      setZoomStyle({ display: "none" });
+      setDragOffsetX(dx);
+    }
+  };
+
+  const handleGalleryPointerEnd = () => {
+    if (dragStartXRef.current === null) return;
+    if (Math.abs(dragOffsetX) >= 40 && images.length > 1) {
+      if (dragOffsetX < 0) goNext();
+      else goPrev();
+    }
+    dragStartXRef.current = null;
+    setDragOffsetX(0);
+  };
 
   const handleAddToBag = () => {
     const customizedSaree = {
@@ -252,18 +301,36 @@ export default function ProductDetailView({
             
             {/* Main Interactive Canvas */}
             <div
-              onClick={() => setShowLightbox(true)}
-              className="relative w-full aspect-[3/4] overflow-hidden bg-[#F5EFEB] cursor-zoom-in group rounded-md shadow-xs border border-[#C5A880]/10"
+              onClick={() => {
+                if (didDragRef.current) {
+                  didDragRef.current = false;
+                  return;
+                }
+                setShowLightbox(true);
+              }}
+              onPointerDown={handleGalleryPointerDown}
+              onPointerMove={handleGalleryPointerMove}
+              onPointerUp={handleGalleryPointerEnd}
+              onPointerCancel={handleGalleryPointerEnd}
+              className="relative w-full aspect-[3/4] overflow-hidden bg-[#F5EFEB] cursor-zoom-in group rounded-md shadow-xs border border-[#C5A880]/10 touch-pan-y select-none"
               onMouseMove={handleZoomMove}
-              onMouseLeave={handleZoomLeave}
+              onMouseLeave={() => { handleZoomLeave(); handleGalleryPointerEnd(); }}
             >
-              <img
-                key={images[activeImageIdx]}
-                src={images[activeImageIdx] || images[0]}
-                alt={saree.name}
-                className="w-full h-full object-cover transition-transform duration-[1.2s] cubic-bezier(0.16, 1, 0.3, 1) group-hover:scale-[1.03]"
-                referrerPolicy="no-referrer"
-              />
+              <div
+                className={`flex w-full h-full ${dragOffsetX === 0 ? "transition-transform duration-300 ease-out" : ""}`}
+                style={{ transform: `translateX(calc(-${activeImageIdx * 100}% + ${dragOffsetX}px))` }}
+              >
+                {(images.length > 0 ? images : [""]).map((imgUrl, index) => (
+                  <img
+                    key={`${saree.id}-img-${index}`}
+                    src={imgUrl}
+                    alt={`${saree.name} - ${translatedImageLabels[index] || `Angle ${index + 1}`}`}
+                    draggable={false}
+                    className="w-full h-full flex-shrink-0 object-cover transition-transform duration-[1.2s] cubic-bezier(0.16, 1, 0.3, 1) md:group-hover:scale-[1.03]"
+                    referrerPolicy="no-referrer"
+                  />
+                ))}
+              </div>
 
               {/* High-fidelity zoom lens (desktop only) */}
               <div className="absolute inset-0 pointer-events-none transition-opacity duration-300 hidden md:block" style={zoomStyle} />
@@ -271,21 +338,32 @@ export default function ProductDetailView({
               {/* Sophisticated bottom overlay gradient */}
               <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/25 via-black/5 to-transparent pointer-events-none" />
 
-              {/* Cinematic Prev/Next indicators */}
+              {/* Cinematic Prev/Next slide controls */}
               {images.length > 1 && (
                 <>
                   <button
+                    type="button"
+                    aria-label={language === "hi" ? "पिछली छवि" : "Previous image"}
+                    onPointerDown={e => e.stopPropagation()}
                     onClick={e => { e.stopPropagation(); goPrev(); }}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-[#FAF8F5]/90 hover:bg-[#FAF8F5] active:scale-95 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 shadow-sm z-10"
+                    className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 bg-[#FAF8F5]/90 hover:bg-[#FAF8F5] active:scale-95 backdrop-blur-sm rounded-full flex items-center justify-center opacity-90 md:opacity-0 md:group-hover:opacity-100 transition-all duration-300 shadow-sm z-10 cursor-pointer"
                   >
                     <ChevronLeft className="w-5 h-5 text-[#5B0E2D]" />
                   </button>
                   <button
+                    type="button"
+                    aria-label={language === "hi" ? "अगली छवि" : "Next image"}
+                    onPointerDown={e => e.stopPropagation()}
                     onClick={e => { e.stopPropagation(); goNext(); }}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-[#FAF8F5]/90 hover:bg-[#FAF8F5] active:scale-95 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 shadow-sm z-10"
+                    className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 bg-[#FAF8F5]/90 hover:bg-[#FAF8F5] active:scale-95 backdrop-blur-sm rounded-full flex items-center justify-center opacity-90 md:opacity-0 md:group-hover:opacity-100 transition-all duration-300 shadow-sm z-10 cursor-pointer"
                   >
                     <ChevronRight className="w-5 h-5 text-[#5B0E2D]" />
                   </button>
+                  <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 flex items-center gap-1.5 bg-black/45 backdrop-blur-xs px-2.5 py-1 text-[9px] uppercase tracking-[0.18em] font-semibold text-white rounded-xs z-10 pointer-events-none">
+                    <span>{activeImageIdx + 1} / {images.length}</span>
+                    <span className="opacity-70">•</span>
+                    <span>{language === "hi" ? "स्लाइड करें" : "Slide"}</span>
+                  </div>
                 </>
               )}
 
@@ -699,7 +777,20 @@ export default function ProductDetailView({
           </div>
 
           {/* Main Stage */}
-          <div className="relative max-w-3xl w-full max-h-[80vh] flex justify-center items-center">
+          <div
+            className="relative max-w-3xl w-full max-h-[80vh] flex justify-center items-center touch-pan-y"
+            onTouchStart={(e) => { lightboxTouchStartXRef.current = e.touches[0]?.clientX ?? null; }}
+            onTouchEnd={(e) => {
+              if (lightboxTouchStartXRef.current === null || images.length <= 1) return;
+              const endX = e.changedTouches[0]?.clientX ?? lightboxTouchStartXRef.current;
+              const dx = endX - lightboxTouchStartXRef.current;
+              lightboxTouchStartXRef.current = null;
+              if (Math.abs(dx) >= 40) {
+                if (dx < 0) goNext();
+                else goPrev();
+              }
+            }}
+          >
             {images.length > 1 && (
               <button
                 onClick={goPrev}
