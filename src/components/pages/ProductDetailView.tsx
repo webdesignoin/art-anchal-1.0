@@ -370,7 +370,7 @@ export default function ProductDetailView({
               {/* Status and discount tags */}
               <div className="absolute top-4 left-4 flex flex-col gap-2 z-10">
                 <span className="bg-[#5B0E2D] text-[#FDFBF7] text-[8px] uppercase tracking-[0.25em] font-extrabold px-3 py-1.5 shadow-sm rounded-xs">
-                  {t("cat_" + saree.category, saree.category)} {language === "hi" ? "हथकरघा" : "Handloom"}
+                  {t("cat_" + saree.category, saree.category)} {language === "hi" ? "विरासत बुनाई" : "Banarasi Weave"}
                 </span>
                 {discount && (
                   <span className="bg-emerald-600 text-white text-[8px] uppercase tracking-[0.20em] font-bold px-3 py-1.5 shadow-sm rounded-xs self-start">
@@ -431,7 +431,7 @@ export default function ProductDetailView({
             {/* Header info */}
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2 text-[9px] uppercase tracking-[0.2em] font-extrabold">
-                <span className="text-[#5B0E2D]">{t("weave_" + saree.weavingTechnique, saree.weavingTechnique || "Authentic Handloom")}</span>
+                <span className="text-[#5B0E2D]">{t("weave_" + saree.weavingTechnique, saree.weavingTechnique || "Heritage Banarasi Weave")}</span>
                 <span className="text-[#C5A880]/50">•</span>
                 <span className="text-[#A4865E]">{t("zari_" + saree.zariType, saree.zariType || "Fine Zari Work")}</span>
               </div>
@@ -633,11 +633,11 @@ export default function ProductDetailView({
                   title: language === "hi" ? "बुनाई कला और ज़री" : "Weaving Artistry & Zari",
                   content: language === "hi" ? (
                     <p className="text-[11px] leading-relaxed">
-                      पारंपरिक <strong className="text-[#5B0E2D]">{t(`weave_${saree.weavingTechnique}`, saree.weavingTechnique)}</strong> तकनीक का उपयोग करके हस्तनिर्मित। प्रमाणित <strong className="text-[#5B0E2D]">{t(`zari_${saree.zariType}`, saree.zariType)}</strong> का उपयोग करके बारीक विवरणों की विशेषता। प्रत्येक प्रामाणिक हथकरघा साड़ी को वाराणसी में मास्टर कारीगरों द्वारा तैयार करने में 15 से 45 दिनों की कड़ी मेहनत लगती है।
+                      पारंपरिक <strong className="text-[#5B0E2D]">{t(`weave_${saree.weavingTechnique}`, saree.weavingTechnique)}</strong> तकनीक से निर्मित। प्रमाणित <strong className="text-[#5B0E2D]">{t(`zari_${saree.zariType}`, saree.zariType)}</strong> का उपयोग करके बारीक विवरणों की विशेषता। प्रत्येक मास्टर-निर्मित बनारसी साड़ी को वाराणसी में अनुभवी कारीगरों द्वारा तैयार करने में 15 से 45 दिनों की कड़ी मेहनत लगती है।
                     </p>
                   ) : (
                     <p className="text-[11px] leading-relaxed">
-                      Handcrafted using the traditional <strong className="text-[#5B0E2D]">{saree.weavingTechnique || "Kadhwa"}</strong> technique. Characterized by intricate details, using certified <strong className="text-[#5B0E2D]">{saree.zariType || "Zari threads"}</strong>. Each authentic handloom saree takes master artisans between 15 to 45 days of meticulous work in Varanasi.
+                      Master-crafted using the traditional <strong className="text-[#5B0E2D]">{saree.weavingTechnique || "Kadwa Weave"}</strong> technique. Characterized by intricate details, using certified <strong className="text-[#5B0E2D]">{saree.zariType || "Zari threads"}</strong>. Each heritage Banarasi weave takes seasoned artisans days of meticulous work in Varanasi.
                     </p>
                   )
                 },

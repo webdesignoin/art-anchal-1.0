@@ -33,7 +33,7 @@ interface AdminConsoleViewProps {
 
 type TabType = "overview" | "catalog" | "crm" | "pos" | "orders" | "hr" | "finance" | "vendors";
 
-const TAX_RATE = 0.05; // 5% GST for handloom sarees (CGST 2.5% + SGST 2.5%)
+const TAX_RATE = 0.05; // 5% GST for heritage silk sarees (CGST 2.5% + SGST 2.5%)
 
 const getFirstDayOfMonth = () => {
   const now = new Date();
@@ -54,7 +54,7 @@ const emptyLead = { name: "", email: "", phone: "", interest: "", message: "", s
 const emptyProfile = { name: "", email: "", phone: "", source: "offline" };
 const emptySaree = {
   name: "", price: 0, original_price: "", material: "", colors: "",
-  zari_type: "Pure Gold Zari", weaving_technique: "Kadwa Handloom",
+  zari_type: "Pure Gold Zari", weaving_technique: "Kadwa Weave",
   collection_id: "", artisan_id: "", images: ["", "", ""], description: "",
   drape_recommendation: "", stock_quantity: 1,
   is_bestseller: false, is_featured: false, is_new: false,
@@ -737,7 +737,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
       name: s.name, price: s.price, original_price: s.original_price || "",
       material: s.material || "", colors: s.colors?.[0] || "",
       zari_type: s.zari_type || "Pure Gold Zari",
-      weaving_technique: s.weaving_technique || "Kadwa Handloom",
+      weaving_technique: s.weaving_technique || "Kadwa Weave",
       collection_id: s.collection_id || "", artisan_id: s.artisan_id || "",
       images: existingImages, description: s.description || "",
       drape_recommendation: s.drape_recommendation || "",
@@ -3082,7 +3082,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                     <div className="space-y-1">
                       <label className="text-[10px] uppercase font-bold block">{language === "hi" ? "बुनाई तकनीक" : "Technique"}</label>
                       <input type="text" value={sareeForm.weaving_technique} onChange={e => setSareeForm({ ...sareeForm, weaving_technique: e.target.value })}
-                        placeholder={language === "hi" ? "जैसे: कढ़ुआ हथकरघा" : "e.g. Kadwa Handloom"} list="technique-list"
+                        placeholder={language === "hi" ? "जैसे: कढ़ुआ बुनाई" : "e.g. Kadwa Weave"} list="technique-list"
                         className="w-full bg-white border border-brand-gold/20 p-2.5 focus:outline-none focus:border-brand-maroon text-xs" />
                       <datalist id="technique-list">
                         {Array.from(new Set(dbSarees.map(s => s.weaving_technique).filter(Boolean))).map((t: any) => <option key={t} value={t} />)}

@@ -96,7 +96,7 @@ export default function AboutView({ setView }: AboutViewProps) {
               Meet the <span className="text-[#E8C39E] italic">Founders</span>
             </h2>
             <p className="text-[#A49387] text-lg max-w-2xl mx-auto leading-relaxed">
-              Three forces of nature who wove their passion for Varanasi's heritage into a revolution for fair-trade luxury handlooms.
+              Three forces of nature who wove their passion for Varanasi's heritage into a revolution for fair-trade luxury Banarasi weaves.
             </p>
           </div>
 

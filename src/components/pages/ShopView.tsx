@@ -26,7 +26,7 @@ interface ShopViewProps {
 
 const CATEGORIES = ["All", "Katan Silk", "Shikargah", "Tanchoi", "Organza / Kora", "Tissue"];
 const ZARI_TYPES = ["All", "Pure Gold Zari", "Tested Zari", "Silver Zari", "Water Gold Zari"];
-const WEAVING_TECHNIQUES = ["All", "Kadwa Handloom", "Fekua Handloom", "Tanchoi Weave", "Jamdani Handloom"];
+const WEAVING_TECHNIQUES = ["All", "Kadwa Weave", "Fekua Weave", "Tanchoi Weave", "Jamdani Weave"];
 const COLORS = ["All", "Ivory & Gold", "Deep Maroon", "Cobalt Blue & Gold", "Emerald Green", "Magenta Pink", "Metallic Gold"];
 
 export default function ShopView({
@@ -559,7 +559,7 @@ export default function ShopView({
                       <div className="relative aspect-[4/5] sm:aspect-[3/4] overflow-hidden bg-brand-sand">
                         <img
                           src={saree.images[0]}
-                          alt={`${saree.name} - Handwoven Pure Silk ${saree.category} Banarasi Saree`}
+                          alt={`${saree.name} - Master-Crafted Pure Silk ${saree.category} Banarasi Saree`}
                           className="w-full h-full object-cover group-hover:scale-[1.02] transition duration-500 cursor-pointer"
                           onClick={() => handleSareeClick(saree.id)}
                           referrerPolicy="no-referrer"

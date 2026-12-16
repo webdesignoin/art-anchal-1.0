@@ -65,24 +65,24 @@ def build_prompts(item, provider="cloudflare"):
     colors = ", ".join(item.get("colors") or [])
     if provider == "pollinations":
         macro_prompt = (
-            f"Extreme macro close-up studio photograph filling the entire frame edge-to-edge with ONLY the folded Indian handloom {fabric} saree fabric, zari border, and pallu weave from the reference photo ({colors}, {zari}). "
+            f"Extreme macro close-up studio photograph filling the entire frame edge-to-edge with ONLY the folded Indian heritage Banarasi {fabric} saree fabric, zari border, and pallu weave from the reference photo ({colors}, {zari}). "
             f"Remove the woman, arm, elbow, hand, fingers, skin, bangles, jewelry, and room furniture completely so 100% of the image is close-up layered silk pleats and border trim. "
             f"Keep the EXACT saree color shade, exact zari stripe pattern, exact woven border motif, and exact pallu weave identical to the reference image, soft warm studio lighting, razor-sharp textile threads, no text, no watermark."
         )
         drape_prompt = (
-            f"Overhead flat-lay boutique product photograph of ONLY the exact Indian handloom {fabric} saree from the reference photo ({colors}, {zari}) unpinned and neatly folded into a crisp layered garment stack resting flat on warm dark teakwood beside soft ivory linen, with the folded pleats and broad woven pallu neatly arranged on top. "
+            f"Overhead flat-lay boutique product photograph of ONLY the exact Indian heritage Banarasi {fabric} saree from the reference photo ({colors}, {zari}) unpinned and neatly folded into a crisp layered garment stack resting flat on warm dark teakwood beside soft ivory linen, with the folded pleats and broad woven pallu neatly arranged on top. "
             f"Remove the woman completely—no head, no neck, no chest, no torso shape, no blouse, no arms, no hands, no bangles, no necklace, no mannequin form. "
             f"Keep the EXACT saree color shade, exact zari stripe pattern, exact woven border design, and exact pallu weave identical to the reference photo, soft natural daylight, no text, no watermark."
         )
         neg = "person, woman, body, torso, neck, chest, face, arm, hand, fingers, jewelry, bangles, mannequin, text, watermark, logo, blurry"
         return macro_prompt, drape_prompt, neg
 
-    ref_clause = "the exact " if provider != "aihorde" else "an authentic handwoven "
+    ref_clause = "the exact " if provider != "aihorde" else "a master-crafted "
     ref_img = " from input_image_0" if provider != "aihorde" else ""
 
     macro_prompt = (
         f"Crisp close-up macro e-commerce product photograph of {ref_clause}Indian Banarasi {fabric} saree{ref_img} ({colors}, {zari}), "
-        f"{summary}. Focus sharply on the woven zari border, intricate handloom brocade threads, and pallu weave folds, "
+        f"{summary}. Focus sharply on the woven zari border, intricate brocade threads, and pallu weave folds, "
         f"warm boutique studio lighting, ultra detailed textile texture, photorealistic, 8k uhd, no text, no watermarks."
     )
     drape_prompt = (

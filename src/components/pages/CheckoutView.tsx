@@ -291,7 +291,7 @@ export default function CheckoutView({ cart, clearCart, setView, userSession, se
         amount: order.amount,
         currency: order.currency,
         name: "Art & Anchal",
-        description: "Secure Varanasi Handloom Order",
+        description: "Secure Varanasi Heritage Order",
         order_id: order.id,
         handler: async function (response: any) {
           try {
@@ -773,8 +773,8 @@ export default function CheckoutView({ cart, clearCart, setView, userSession, se
                     <RefreshCw className="w-4 h-4 animate-spin text-brand-gold" />
                     <span>
                       {language === "hi"
-                        ? "सुरक्षित वाराणसी हथकरघा बहीखाता संलग्न कर रहा है..."
-                        : "Engaging Secure Varanasi Handloom Ledger..."}
+                        ? "सुरक्षित वाराणसी विरासत बहीखाता संलग्न कर रहा है..."
+                        : "Engaging Secure Varanasi Heritage Ledger..."}
                     </span>
                   </>
                 ) : (

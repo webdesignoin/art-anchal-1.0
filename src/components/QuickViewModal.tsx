@@ -109,7 +109,7 @@ export default function QuickViewModal({
           {/* Core weavers mark */}
           <div className="absolute bottom-4 left-4 bg-[#1C050E]/80 backdrop-blur-md border border-brand-gold/30 px-3 py-1.5 flex items-center space-x-1.5 text-brand-ivory">
             <Award className="w-3.5 h-3.5 text-brand-gold" />
-            <span className="text-[9px] font-sans uppercase tracking-[0.1em]">Handloom Certified</span>
+            <span className="text-[9px] font-sans uppercase tracking-[0.1em]">Heritage Weave Certified</span>
           </div>
         </div>
 

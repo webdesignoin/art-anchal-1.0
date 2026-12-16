@@ -35,7 +35,7 @@ interface InvoiceDocumentProps {
 }
 
 export default function InvoiceDocument({ invoice, onBack }: InvoiceDocumentProps) {
-  const getSareeName = (item: any) => item.saree?.name || item.product_name || "Handloom Saree";
+  const getSareeName = (item: any) => item.saree?.name || item.product_name || "Banarasi Heritage Saree";
   const getUnitPrice = (item: any) => item.unit_price !== undefined ? item.unit_price : (item.saree?.price || 0);
   
   return (
@@ -59,7 +59,7 @@ export default function InvoiceDocument({ invoice, onBack }: InvoiceDocumentProp
           <div className="space-y-1.5">
             <h1 className="font-serif text-3.5xl text-brand-maroon tracking-wider font-light">Art&Anchal</h1>
             <p className="text-[10.5px] text-brand-warm-gray leading-relaxed font-sans">
-              Varanasi Handloom Boutique & Weaving Cooperative<br />
+              Varanasi Heritage Boutique & Weaving Collective<br />
               Vishwanath Gali, Kotwalipura, Lahori Tola, Varanasi, UP 221001<br />
               <span className="font-semibold text-brand-maroon">GSTIN: 09AAHCA9923P1ZH</span> &nbsp;|&nbsp; +91 75250 51124
             </p>
@@ -163,7 +163,7 @@ export default function InvoiceDocument({ invoice, onBack }: InvoiceDocumentProp
             Thank you for choosing Art&Anchal — Preserving Varanasi's living heritage, one thread at a time.
           </p>
           <p className="text-[9px] text-brand-warm-gray font-mono">
-            * Handloom sarees: GST @ 5% (CGST 2.5% + SGST 2.5%) as per Notification No. 1/2017-CT(Rate) &nbsp;|&nbsp; E&OE
+            * Banarasi silk sarees: GST @ 5% (CGST 2.5% + SGST 2.5%) as per Notification No. 1/2017-CT(Rate) &nbsp;|&nbsp; E&OE
           </p>
         </div>
       </div>

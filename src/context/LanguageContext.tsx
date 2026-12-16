@@ -34,12 +34,12 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     // Home View
     hero_title: "The Banarasi Darbar",
     hero_subtitle: "Heirloom Banarasi Masterpieces",
-    hero_desc: "Exquisite handwoven silk sarees, straight from the quiet rhythmic looms of Varanasi to your wardrobe.",
+    hero_desc: "Exquisite master-crafted Banarasi silk sarees, straight from the legacy weaving workshops of Varanasi to your wardrobe.",
     hero_btn_shop: "Explore Masterpieces",
     home_featured_title: "Featured Masterpieces",
     home_featured_subtitle: "Exquisite drapes hand-selected by our master curators",
     home_collections_title: "Our Curated Collections",
-    home_collections_subtitle: "Woven across different handloom styles and zari variations",
+    home_collections_subtitle: "Crafted across heritage Banarasi weave styles and zari variations",
     home_artisans_title: "Meet the Master Weavers",
     home_artisans_subtitle: "The master craftsmen keeping the legacy alive",
     home_story_btn: "Read Their Story",
@@ -61,10 +61,10 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
 
     // Weaving Styles
     "weave_All": "All",
-    "weave_Kadwa Handloom": "Kadwa Handloom",
-    "weave_Fekua Handloom": "Fekua Handloom",
+    "weave_Kadwa Weave": "Kadwa Weave",
+    "weave_Fekua Weave": "Fekua Weave",
     "weave_Tanchoi Weave": "Tanchoi Weave",
-    "weave_Jamdani Handloom": "Jamdani Handloom",
+    "weave_Jamdani Weave": "Jamdani Weave",
 
     // Colors
     "color_All": "All",
@@ -76,7 +76,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "color_Metallic Gold": "Metallic Gold",
 
     // Shop View
-    shop_title: "Our Handwoven Masterpieces",
+    shop_title: "Our Master-Crafted Collection",
     shop_desc: "A curation of exquisite weaves, straight from the quiet, rhythmic looms of Banaras. Discover elegance in every thread.",
     shop_refine: "Refine Collections",
     shop_reset: "Reset All",
@@ -130,7 +130,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     // Cart Drawer
     cart_title: "Your Shopping Bag",
     cart_empty: "Your shopping bag is empty",
-    cart_empty_desc: "Browse our heritage collections and add handwoven masterworks to your cart.",
+    cart_empty_desc: "Browse our heritage collections and add master-crafted Banarasi weaves to your cart.",
     cart_subtotal: "Subtotal",
     cart_checkout: "Proceed to Checkout",
     cart_continue: "Continue Shopping",
@@ -156,7 +156,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     checkout_btn_place: "Place Order",
     checkout_btn_loading: "Processing Order...",
     checkout_success_title: "Order Confirmed!",
-    checkout_success_desc: "Thank you for supporting handloom weavers. Your order has been registered successfully. Our Varanasi curator will reach out to you via WhatsApp shortly.",
+    checkout_success_desc: "Thank you for supporting Varanasi's Banarasi weaving artisans. Your order has been registered successfully. Our Varanasi curator will reach out to you via WhatsApp shortly.",
     checkout_order_no: "Order Reference",
     
     // Contact View
@@ -210,7 +210,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     // Artisan Stories View
     artisan_header_badge: "The Authentic Loom Masterminds",
     artisan_header_title: "Master Artisan Stories",
-    artisan_header_desc: "Every Banarasi saree is born from silent moments of loom coordination. Learn about the legacy handloom weavers preserving deep heritage in rural Varanasi cooperatives.",
+    artisan_header_desc: "Every Banarasi saree reflects generations of textile mastery. Meet the legacy Varanasi artisans preserving rich heritage weaving traditions.",
     artisan_specialty_title: "Weaving Specialty",
     artisan_spotlight_badge: "Spotlight",
     artisan_age: "Age",
@@ -254,7 +254,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
 
     // Homepage Content
     home_bento_karigari_title: "Authentic Banarasi Karigari",
-    home_bento_karigari_desc: "Crafted by master weavers using techniques passed down through generations. True handloom, true heritage.",
+    home_bento_karigari_desc: "Crafted by seasoned artisans using techniques passed down through generations. Master-crafted elegance, true heritage Banarasi weave.",
     home_bento_empower_title: "Empowering the Weaver",
     home_bento_empower_desc: "Directly supporting the artisan families of Banaras, ensuring the survival of this sacred craft and fair compensation for their art.",
     home_bento_sandook_title: "Heirloom Sandook",
@@ -273,7 +273,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     hero_scroll_discover: "Scroll to discover",
 
     // Footer
-    foot_desc: "A curation of pure handwoven heritage Banarasi silk sarees, crafted directly on traditional wooden handlooms in Varanasi.",
+    foot_desc: "A curation of master-crafted heritage Banarasi silk sarees, sourced directly from traditional weaving workshops in Varanasi.",
     foot_rights: "Art & Anchal. Woven in Varanasi. All rights reserved.",
   },
   hi: {
@@ -309,12 +309,12 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     // Home View
     hero_title: "बनारसी दरबार",
     hero_subtitle: "बनारस की कालजयी कलाकृतियाँ",
-    hero_desc: "बनारस के पारंपरिक हथकरघों से सीधे आपके वार्डरोब (अलमारी) तक पहुँचने वाली बेहतरीन हाथ से बुनी सिल्क साड़ियाँ।",
+    hero_desc: "बनारस की पारंपरिक कारीगरी से सजी, सीधे आपके वार्डरोब तक पहुँचने वाली बेहतरीन मास्टर-निर्मित सिल्क साड़ियाँ।",
     hero_btn_shop: "संग्रह का अन्वेषण करें",
     home_featured_title: "चुनिंदा बनारसी कलाकृतियाँ",
     home_featured_subtitle: "हमारे मास्टर क्यूरेटर द्वारा चुनी गई विशेष साड़ियां",
     home_collections_title: "हमारे विशेष संग्रह",
-    home_collections_subtitle: "अलग-अलग हथकरघा शैलियों और ज़री विविधताओं में बुनी हुई साड़ियां",
+    home_collections_subtitle: "अलग-अलग विरासत बनारसी बुनाई शैलियों और ज़री विविधताओं में तैयार साड़ियां",
     home_artisans_title: "विरासत के रचनाकार — हमारे बुनकर",
     home_artisans_subtitle: "विरासत को जीवित रखने वाले मास्टर शिल्पकार",
     home_story_btn: "उनकी कहानी पढ़ें",
@@ -336,10 +336,10 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
 
     // Weaving Styles
     "weave_All": "सभी",
-    "weave_Kadwa Handloom": "कढ़ुआ हथकरघा",
-    "weave_Fekua Handloom": "फेकुआ हथकरघा",
+    "weave_Kadwa Weave": "कढ़ुआ बुनाई",
+    "weave_Fekua Weave": "फेकुआ बुनाई",
     "weave_Tanchoi Weave": "तनचोई बुनाई",
-    "weave_Jamdani Handloom": "जामदानी हथकरघा",
+    "weave_Jamdani Weave": "जामदानी बुनाई",
 
     // Colors
     "color_All": "सभी",
@@ -351,7 +351,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     "color_Metallic Gold": "मैटेलिक गोल्डन",
 
     // Shop View
-    shop_title: "हमारी हाथ से बुनी उत्कृष्ट साड़ियाँ",
+    shop_title: "हमारी मास्टर-निर्मित उत्कृष्ट साड़ियाँ",
     shop_desc: "बनारस के पारंपरिक करघों से सीधे बुनी गई खूबसूरत साड़ियों का खास कलेक्शन। हर धागे में बनारसी कला का अहसास।",
     shop_refine: "संग्रह फ़िल्टर करें",
     shop_reset: "सभी रीसेट करें",
@@ -431,7 +431,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     checkout_btn_place: "ऑर्डर सबमिट करें",
     checkout_btn_loading: "ऑर्डर संसाधित हो रहा है...",
     checkout_success_title: "ऑर्डर सफलतापूर्वक पंजीकृत!",
-    checkout_success_desc: "बनारसी हथकरघा का साथ देने के लिए आपका धन्यवाद! आपका ऑर्डर बुक हो गया है। हमारी वाराणसी टीम जल्द ही व्हाट्सएप पर आपसे संपर्क करेगी।",
+    checkout_success_desc: "विरासत बनारसी बुनाई का साथ देने के लिए आपका धन्यवाद! आपका ऑर्डर बुक हो गया है। हमारी वाराणसी टीम जल्द ही व्हाट्सएप पर आपसे संपर्क करेगी।",
     checkout_order_no: "ऑर्डर संदर्भ संख्या",
     
     // Contact View
@@ -474,7 +474,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     collections_explore_btn: "संग्रह देखें",
     
     // Artisan Stories View
-    artisan_header_badge: "सच्चे हथकरघा शिल्पकार",
+    artisan_header_badge: "विरासत बनारसी शिल्पकार",
     artisan_header_title: "मास्टर कारीगरों की कहानियाँ",
     artisan_header_desc: "हर बनारसी साड़ी करघे की सुंदर खट-खट और बुनकर की कड़ी मेहनत से तैयार होती है। बनारस के गाँवों में काम करने वाले और इस पारंपरिक कला को बचाए रखने वाले हमारे बुनकरों से मिलें।",
     artisan_specialty_title: "बुनाई की विशेषता",
@@ -484,7 +484,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     artisan_experience: "वर्षों का अनुभव",
     artisan_crafted_by: "द्वारा निर्मित",
     artisan_explore_details_btn: "उत्कृष्ट कृति का विवरण देखें",
-    artisan_browse_catalog_btn: "हथकरघा मास्टर कैटलॉग देखें",
+    artisan_browse_catalog_btn: "विरासत बुनाई मास्टर कैटलॉग देखें",
     artisan_view_work_btn: "काम देखें",
 
     // User Profile View
@@ -520,7 +520,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
 
     // Homepage Content
     home_bento_karigari_title: "प्रामाणिक बनारसी कारीगरी",
-    home_bento_karigari_desc: "पीढ़ियों से चली आ रही पारंपरिक बुनाई के ज़रिये हमारे कारीगरों द्वारा तैयार की गई साड़ियां। शुद्ध हथकरघा, सच्ची विरासत।",
+    home_bento_karigari_desc: "पीढ़ियों से चली आ रही पारंपरिक बुनाई के ज़रिये हमारे कारीगरों द्वारा तैयार की गई साड़ियां। मास्टर-निर्मित कला, सच्ची बनारसी विरासत।",
     home_bento_empower_title: "बुनकर स्वावलंबन और सम्मान",
     home_bento_empower_desc: "बनारस के बुनकर परिवारों को सीधे मदद पहुँचाना, ताकि यह कला बची रहे और कलाकारों को उनकी मेहनत का सही दाम मिल सके।",
     home_bento_sandook_title: "विरासत संदूक",
@@ -537,7 +537,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     hero_scroll_discover: "खोजने के लिए स्क्रॉल करें",
 
     // Footer
-    foot_desc: "हाथ से बुनी बनारसी साड़ियों का बेहतरीन कलेक्शन, जिन्हें सीधे बनारस के बुनकरों द्वारा पारंपरिक लकड़ी के करघों पर तैयार किया गया है।",
+    foot_desc: "वाराणसी के पारंपरिक कारीगरों द्वारा तैयार मास्टर-निर्मित विरासत बनारसी साड़ियों का बेहतरीन कलेक्शन।",
     foot_rights: "आर्ट एंड आंचल। वाराणसी में निर्मित। सर्वाधिकार सुरक्षित।",
   }
 };

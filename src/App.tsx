@@ -220,7 +220,7 @@ export default function App() {
               category: s.category || mapCollectionToCategory(col),
               color: s.color || (Array.isArray(s.colors) && s.colors.length > 0 ? s.colors[0] : ""),
               zariType: s.zariType || s.zari_type || "Pure Gold Zari",
-              weavingTechnique: s.weavingTechnique || s.weaving_technique || "Kadwa Handloom",
+              weavingTechnique: s.weavingTechnique || s.weaving_technique || "Kadwa Weave",
               weaverName: s.weaverName || artisan?.name,
               weaverVillage: s.weaverVillage || artisan?.village,
               weaverStorySnippet:
@@ -390,7 +390,7 @@ export default function App() {
   useEffect(() => {
     switch (currentView) {
       case "home":
-        document.title = "Art & Anchal | Authentic Handloom Banarasi Sarees";
+        document.title = "Art & Anchal | Heritage Banarasi Weave Sarees";
         break;
       case "shop":
         document.title = "Shop Masterpieces | Art & Anchal Banarasi Sarees";
@@ -528,7 +528,7 @@ export default function App() {
             Art<span className="font-serif italic text-brand-gold">&</span>Anchal
           </h1>
           <p className="text-[9px] uppercase tracking-[0.3em] text-brand-gold font-sans font-bold mt-3 animate-fade-in" style={{ animationDelay: '200ms', animationFillMode: 'both' }}>
-            Varanasi Handlooms
+            Varanasi Heritage Weaves
           </p>
         </div>
         

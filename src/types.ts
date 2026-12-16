@@ -14,7 +14,7 @@ export interface Saree {
   category: string; // e.g. "Katan Silk", "Tanchoi", "Organza / Kora", "Shikargah"
   color: string;
   zariType: "Pure Gold Zari" | "Tested Zari" | "Silver Zari" | "Water Gold Zari";
-  weavingTechnique: "Kadwa Handloom" | "Fekua Handloom" | "Tanchoi Weave" | "Jamdani Handloom";
+  weavingTechnique: "Kadwa Weave" | "Fekua Weave" | "Tanchoi Weave" | "Jamdani Weave";
   material: string;
   weaverName?: string;
   weaverVillage?: string;

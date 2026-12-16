@@ -180,7 +180,7 @@ async function run() {
             collection_id: item.collection_id || null,
             colors: item.colors || [],
             zari_type: item.zari_type || 'Pure Gold Zari',
-            weaving_technique: item.weaving_technique || 'Kadwa Handloom',
+            weaving_technique: item.weaving_technique || 'Kadwa Weave',
             material: item.material || '100% Pure Mulberry Katan Silk',
             artisan_id: item.artisan_id || null,
             description: item.description,

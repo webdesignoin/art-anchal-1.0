@@ -77,7 +77,7 @@ export default function HomeView({
         <div className="absolute inset-0 w-full h-full opacity-60">
           <img
             src={CUSTOM_ASSETS.hero}
-            alt="Authentic Banarasi handloom pure silk saree with gold Zari weaving"
+            alt="Heritage Banarasi weave pure silk saree with gold Zari detailing"
             className="w-full h-[120%] object-cover object-center animate-parallax-slow"
             style={{ transform: "translateY(0)" }}
             referrerPolicy="no-referrer"
@@ -187,7 +187,7 @@ export default function HomeView({
 
           {/* Video/Image Accent */}
           <div className="md:col-span-7 bg-[#1C050E] relative overflow-hidden group cursor-pointer" onClick={() => setView("about")}>
-            <img src={CUSTOM_ASSETS.artisan} alt="Traditional Banarasi weaver working on a wooden handloom in Varanasi" className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-105 transition-all duration-700" />
+            <img src={CUSTOM_ASSETS.artisan} alt="Traditional Banarasi artisan weaving heritage silk in Varanasi" className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-105 transition-all duration-700" />
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="bg-brand-ivory/10 backdrop-blur-md border border-brand-gold/30 px-6 py-3 rounded-full flex items-center gap-3">
                 <Play className="w-3 h-3 text-brand-gold fill-brand-gold" />

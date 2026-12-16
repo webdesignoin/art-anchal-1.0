@@ -650,7 +650,7 @@ export default function UserProfileView({
               <div className="space-y-6 animate-fade-in">
                 <div>
                   <h2 className="font-serif text-2xl text-brand-maroon font-light">{t("profile_heading_wishlist")}</h2>
-                  <p className="text-xs text-brand-warm-gray mt-0.5">Curate and save your preferred handloom masterpieces for future reservations.</p>
+                  <p className="text-xs text-brand-warm-gray mt-0.5">Curate and save your preferred master-crafted masterpieces for future reservations.</p>
                 </div>
 
                 {wishlist.length === 0 ? (

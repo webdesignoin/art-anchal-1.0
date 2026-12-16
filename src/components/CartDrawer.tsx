@@ -239,7 +239,7 @@ export default function CartDrawer({
 
                 <div className="flex items-center justify-center space-x-2 text-[10px] text-brand-gold-dark font-sans pt-2">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>{language === "hi" ? "प्राधिकृत वाराणसी क्राफ्ट ट्रस्ट हथकरघा पोर्टल" : "Authorized Varanasi Craft Trust Handloom Portal"}</span>
+                  <span>{language === "hi" ? "प्राधिकृत वाराणसी क्राफ्ट ट्रस्ट विरासत पोर्टल" : "Authorized Varanasi Craft Trust Heritage Portal"}</span>
                 </div>
               </div>
             )}
