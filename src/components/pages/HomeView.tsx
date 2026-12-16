@@ -335,22 +335,22 @@ export default function HomeView({
       </section>
 
       {/* ── 5. Video Call Showroom Section ────────────────────────────── */}
-      <section className="py-10 sm:py-16 bg-brand-sand/40 border-t border-brand-gold/20 px-3 sm:px-6 lg:px-8" id="home-video-showroom">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-center">
-          <div className="lg:col-span-7 space-y-3 sm:space-y-4">
-            <span className="inline-flex items-center gap-2 text-[10px] tracking-[0.2em] uppercase text-brand-gold font-bold">
+      <section className="py-7 sm:py-16 bg-brand-sand/40 border-t border-brand-gold/20 px-3 sm:px-6 lg:px-8" id="home-video-showroom">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-10 items-center">
+          <div className="lg:col-span-7 space-y-2 sm:space-y-4">
+            <span className="inline-flex items-center gap-2 text-[9px] sm:text-[10px] tracking-[0.2em] uppercase text-brand-gold font-bold">
               <Video className="w-3.5 h-3.5" />
               {language === "hi" ? "वाराणसी लाइव बुटीक" : "Varanasi Live Atelier"}
             </span>
-            <h2 className="serif-heading text-2xl sm:text-4xl lg:text-5xl text-brand-maroon font-serif font-light leading-tight">
+            <h2 className="serif-heading text-xl sm:text-4xl lg:text-5xl text-brand-maroon font-serif font-light leading-tight">
               {language === "hi" ? "वीडियो कॉल शोरूम" : "Video Call Showroom"}
             </h2>
-            <p className="text-xs sm:text-sm text-brand-warm-gray leading-relaxed max-w-2xl">
+            <p className="text-[11px] sm:text-sm text-brand-warm-gray leading-relaxed max-w-2xl">
               {language === "hi"
                 ? "घर बैठे वाराणसी बुटीक से लाइव जुड़ें। हमारे टेक्सटाइल क्यूरेटर आपको असली ज़री की चमक, बॉर्डर की कारीगरी और साड़ी का ड्रेप लाइव वीडियो कॉल पर दिखाएंगे।"
                 : "Step inside our Varanasi showroom from anywhere in the world. Inspect real zari sheen, border craftsmanship, and full pallu drapes live with our textile curator."}
             </p>
-            <div className="flex flex-wrap gap-2 sm:gap-3 pt-1">
+            <div className="flex flex-wrap gap-1.5 sm:gap-3 pt-0.5 sm:pt-1">
               {[
                 language === "hi" ? "ज़री और बुनाई ज़ूम" : "Live Zari & Weave Zoom",
                 language === "hi" ? "कस्टम ड्रेप प्रीव्यू" : "Live Drape Preview",
@@ -358,21 +358,21 @@ export default function HomeView({
               ].map((perk) => (
                 <span
                   key={perk}
-                  className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-semibold text-brand-maroon bg-[#FDFBF7] border border-brand-gold/25 px-3 py-1.5"
+                  className="inline-flex items-center gap-1 sm:gap-1.5 text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold text-brand-maroon bg-[#FDFBF7] border border-brand-gold/25 px-2 sm:px-3 py-1 sm:py-1.5"
                 >
-                  <Sparkles className="w-3 h-3 text-brand-gold" />
+                  <Sparkles className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-brand-gold" />
                   {perk}
                 </span>
               ))}
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-[#1C050E] text-brand-ivory border border-brand-gold/30 p-5 sm:p-8 space-y-4 shadow-xl">
-            <div className="space-y-1">
-              <span className="text-[9px] uppercase tracking-[0.25em] text-brand-gold font-bold block">
+          <div className="lg:col-span-5 bg-[#1C050E] text-brand-ivory border border-brand-gold/30 p-4 sm:p-8 space-y-3 sm:space-y-4 shadow-xl">
+            <div className="space-y-0.5 sm:space-y-1">
+              <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.25em] text-brand-gold font-bold block">
                 {language === "hi" ? "तुरंत जुड़ें" : "Private Showcase"}
               </span>
-              <h3 className="font-serif text-xl sm:text-2xl text-brand-ivory font-light">
+              <h3 className="font-serif text-lg sm:text-2xl text-brand-ivory font-light">
                 {language === "hi" ? "साड़ियाँ लाइव देखें" : "Experience Sarees Live"}
               </h3>
               <p className="text-[11px] text-[#C7B7AE] leading-relaxed">
@@ -382,17 +382,17 @@ export default function HomeView({
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 sm:gap-2.5 pt-0.5 sm:pt-1">
               <a
                 href={`https://wa.me/917525051124?text=${encodeURIComponent(
                   "Hello Art & Anchal, I would love to join a live Video Call Showroom tour of your Banarasi sarees!"
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full bg-brand-gold hover:bg-white text-brand-maroon text-[10px] tracking-widest uppercase font-bold py-3.5 px-5 flex items-center justify-center gap-2 transition-colors shadow-md"
+                className="w-full bg-brand-gold hover:bg-white text-brand-maroon text-[10px] tracking-widest uppercase font-bold py-2.5 sm:py-3.5 px-4 sm:px-5 flex items-center justify-center gap-2 transition-colors shadow-md"
                 id="home-video-showroom-whatsapp-btn"
               >
-                <Video className="w-4 h-4" />
+                <Video className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span>{language === "hi" ? "लाइव वीडियो कॉल शुरू करें" : "Video Call Showroom"}</span>
               </a>
 
@@ -402,7 +402,7 @@ export default function HomeView({
                   setView("contact");
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="w-full border border-brand-gold/40 hover:border-brand-gold text-brand-ivory hover:text-brand-gold text-[10px] tracking-widest uppercase font-bold py-3 px-5 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full border border-brand-gold/40 hover:border-brand-gold text-brand-ivory hover:text-brand-gold text-[10px] tracking-widest uppercase font-bold py-2.5 sm:py-3 px-4 sm:px-5 flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 id="home-video-showroom-book-btn"
               >
                 <MessageSquare className="w-3.5 h-3.5 text-brand-gold" />
