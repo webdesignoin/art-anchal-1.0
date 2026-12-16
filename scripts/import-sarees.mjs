@@ -187,7 +187,7 @@ async function run() {
             drape_recommendation: item.drape_recommendation || null,
             is_bestseller: Boolean(item.is_bestseller),
             is_featured: Boolean(item.is_featured),
-            is_new: item.is_new ?? true,
+            is_new: Boolean(item.is_new ?? false),
             is_active: true,
             stock_quantity: Number(item.stock_quantity ?? 1),
             spec_length: item.spec_length || '5.5 Meters',

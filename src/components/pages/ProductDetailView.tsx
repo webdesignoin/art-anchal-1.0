@@ -359,28 +359,26 @@ export default function ProductDetailView({
                   >
                     <ChevronRight className="w-5 h-5 text-[#5B0E2D]" />
                   </button>
-                  <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 flex items-center gap-1.5 bg-black/45 backdrop-blur-xs px-2.5 py-1 text-[9px] uppercase tracking-[0.18em] font-semibold text-white rounded-xs z-10 pointer-events-none">
-                    <span>{activeImageIdx + 1} / {images.length}</span>
-                    <span className="opacity-70">•</span>
-                    <span>{language === "hi" ? "स्लाइड करें" : "Slide"}</span>
+                  <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 bg-black/50 backdrop-blur-xs px-2.5 py-1 text-[10px] tracking-[0.12em] font-semibold text-white rounded-xs z-10 pointer-events-none">
+                    <span>{activeImageIdx + 1}/{images.length}</span>
                   </div>
                 </>
               )}
 
               {/* Status and discount tags */}
-              <div className="absolute top-4 left-4 flex flex-col gap-2 z-10">
-                <span className="bg-[#5B0E2D] text-[#FDFBF7] text-[8px] uppercase tracking-[0.25em] font-extrabold px-3 py-1.5 shadow-sm rounded-xs">
+              <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 flex flex-col items-end gap-1.5 z-10 pointer-events-none">
+                <span className="bg-[#5B0E2D] text-[#FDFBF7] text-[8px] uppercase tracking-[0.25em] font-extrabold px-2.5 py-1 sm:px-3 sm:py-1.5 shadow-sm rounded-xs">
                   {t("cat_" + saree.category, saree.category)} {language === "hi" ? "विरासत बुनाई" : "Banarasi Weave"}
                 </span>
                 {discount && (
-                  <span className="bg-emerald-600 text-white text-[8px] uppercase tracking-[0.20em] font-bold px-3 py-1.5 shadow-sm rounded-xs self-start">
+                  <span className="bg-emerald-600 text-white text-[8px] uppercase tracking-[0.20em] font-bold px-2.5 py-1 sm:px-3 sm:py-1.5 shadow-sm rounded-xs">
                     {language === "hi" ? "विरासत बचत" : "Heritage Saving"} {discount}%
                   </span>
                 )}
               </div>
 
               {/* Visual click prompt */}
-              <div className="absolute bottom-4 right-4 flex items-center gap-1.5 bg-black/45 backdrop-blur-xs px-3 py-1.5 text-[8px] uppercase tracking-[0.2em] font-bold text-white rounded-xs opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex items-center gap-1.5 bg-black/45 backdrop-blur-xs px-3 py-1.5 text-[8px] uppercase tracking-[0.2em] font-bold text-white rounded-xs opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 pointer-events-none">
                 <Compass className="w-3.5 h-3.5 text-[#C5A880] animate-spin-slow" />
                 <span>{language === "hi" ? "सिनेमैटिक दृश्य" : "Cinematic View"}</span>
               </div>
