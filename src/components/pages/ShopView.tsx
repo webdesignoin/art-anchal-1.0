@@ -50,9 +50,24 @@ export default function ShopView({
   const [activeZari, setActiveZari] = useState<string>("All");
   const [activeWeave, setActiveWeave] = useState<string>("All");
   const [activeColor, setActiveColor] = useState<string>("All");
-  const [maxPrice, setMaxPrice] = useState<number>(9000);
+  const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [sortBy, setSortBy] = useState<string>("featured");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
+
+  const priceBounds = useMemo(() => {
+    const prices = sarees.map((s) => Number(s.price)).filter((p) => Number.isFinite(p) && p >= 0);
+    if (prices.length === 0) return { min: 1500, max: 4000 };
+    const min = Math.floor(Math.min(...prices) / 100) * 100;
+    const max = Math.max(min + 100, Math.ceil(Math.max(...prices) / 100) * 100);
+    return { min, max };
+  }, [sarees]);
+
+  const effectiveMaxPrice = maxPrice === null
+    ? priceBounds.max
+    : Math.min(priceBounds.max, Math.max(priceBounds.min, maxPrice));
+
+  const formatInr = (val: number) =>
+    new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(val);
 
   // Video consultation form state
   const [bookingName, setBookingName] = useState(userSession?.name || "");
@@ -149,7 +164,7 @@ export default function ShopView({
     setActiveZari("All");
     setActiveWeave("All");
     setActiveColor("All");
-    setMaxPrice(9000);
+    setMaxPrice(null);
     setInitialSearchQuery("");
   };
 
@@ -165,7 +180,7 @@ export default function ShopView({
       // Color filter
       if (activeColor !== "All" && saree.color !== activeColor) return false;
       // Price filter
-      if (saree.price > maxPrice) return false;
+      if (saree.price > effectiveMaxPrice) return false;
 
       // Text search query filter
       if (initialSearchQuery.trim()) {
@@ -188,7 +203,7 @@ export default function ShopView({
       if (bImgCount !== aImgCount) return bImgCount - aImgCount;
       return (b.isBestseller ? 2 : 0) + (b.isNew ? 1 : 0) - (a.isBestseller ? 2 : 0) - (a.isNew ? 1 : 0);
     });
-  }, [sarees, activeCategory, activeZari, activeWeave, activeColor, maxPrice, initialSearchQuery, sortBy]);
+  }, [sarees, activeCategory, activeZari, activeWeave, activeColor, effectiveMaxPrice, initialSearchQuery, sortBy]);
 
   const handleSareeClick = (id: string) => {
     setSelectedSareeId(id);
@@ -357,22 +372,22 @@ export default function ShopView({
                 <div className="flex justify-between items-baseline">
                   <h4 className="text-xs font-semibold tracking-wider text-brand-maroon uppercase">{t("shop_price")}</h4>
                   <span className="text-xs font-mono font-bold text-brand-maroon">
-                    {new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(maxPrice)}
+                    {formatInr(effectiveMaxPrice)}
                   </span>
                 </div>
                 <input
                   type="range"
-                  min="2000"
-                  max="9000"
-                  step="250"
-                  value={maxPrice}
+                  min={priceBounds.min}
+                  max={priceBounds.max}
+                  step={100}
+                  value={effectiveMaxPrice}
                   onChange={(e) => setMaxPrice(Number(e.target.value))}
                   className="w-full accent-brand-maroon cursor-pointer"
                   id="price-range-slider"
                 />
                 <div className="flex justify-between text-[11px] text-brand-warm-gray">
-                  <span>₹2,000</span>
-                  <span>{language === "hi" ? "₹९,०००" : "₹9,000"}</span>
+                  <span>{formatInr(priceBounds.min)}</span>
+                  <span>{formatInr(priceBounds.max)}</span>
                 </div>
               </div>
 
@@ -723,21 +738,21 @@ export default function ShopView({
                 <div className="flex justify-between items-baseline">
                   <h4 className="text-xs font-semibold tracking-wider text-brand-maroon uppercase">{t("shop_price")}</h4>
                   <span className="text-xs font-mono font-bold text-brand-maroon">
-                    {new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(maxPrice)}
+                    {formatInr(effectiveMaxPrice)}
                   </span>
                 </div>
                 <input
                   type="range"
-                  min="2000"
-                  max="9000"
-                  step="250"
-                  value={maxPrice}
+                  min={priceBounds.min}
+                  max={priceBounds.max}
+                  step={100}
+                  value={effectiveMaxPrice}
                   onChange={(e) => setMaxPrice(Number(e.target.value))}
                   className="w-full accent-brand-maroon cursor-pointer"
                 />
                 <div className="flex justify-between text-[11px] text-brand-warm-gray">
-                  <span>₹2,000</span>
-                  <span>{language === "hi" ? "₹९,०००" : "₹9,000"}</span>
+                  <span>{formatInr(priceBounds.min)}</span>
+                  <span>{formatInr(priceBounds.max)}</span>
                 </div>
               </div>
             </div>
