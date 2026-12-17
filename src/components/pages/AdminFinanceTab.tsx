@@ -1,6 +1,6 @@
 import React, { useState, useEffect, FormEvent } from "react";
-import { supabase } from "../../lib/supabase";
-import { CheckCircle, TrendingUp, TrendingDown, DollarSign, Plus, Package, FileText, CreditCard, Minus, X } from "lucide-react";
+import { supabase, isRevenueOrder, downloadCSV } from "../../lib/supabase";
+import { CheckCircle, TrendingUp, TrendingDown, DollarSign, Plus, Package, FileText, CreditCard, Minus, X, Edit, Trash2, Download } from "lucide-react";
 import { useLanguage } from "../../context/LanguageContext";
 
 interface AdminFinanceTabProps {
@@ -196,6 +196,10 @@ export default function AdminFinanceTab({
   // Payment Form
   const [selectedDue, setSelectedDue] = useState<any>(null);
   const [paymentForm, setPaymentForm] = useState({ amount_paid: 0, payment_date: new Date().toISOString().split('T')[0] });
+  const [editingExpenseId, setEditingExpenseId] = useState<string | null>(null);
+  const [editingDueId, setEditingDueId] = useState<string | null>(null);
+  const [editingPurchase, setEditingPurchase] = useState<any | null>(null);
+  const [editPurchaseForm, setEditPurchaseForm] = useState({ vendor_name: "", date: "", amount_paid: 0 });
 
   const showFeedback = (msg: string) => {
     setFeedback(msg);
@@ -217,6 +221,26 @@ export default function AdminFinanceTab({
   const handleAddExpense = async (e: FormEvent) => {
     e.preventDefault();
     if (!expenseForm.amount || !expenseForm.description) return;
+    if (editingExpenseId) {
+      const { error } = await supabase
+        .from("expenses")
+        .update({
+          category: expenseForm.category,
+          amount: Number(expenseForm.amount),
+          description: expenseForm.description,
+          date: expenseForm.date,
+        })
+        .eq("id", editingExpenseId);
+      if (error) { alert(error.message); return; }
+      setEditingExpenseId(null);
+      setIsExpenseModalOpen(false);
+      setExpenseForm({ category: "Operational", amount: 0, description: "", date: new Date().toISOString().split('T')[0] });
+      setSelectedEmployeeId("");
+      fetchAllData();
+      showFeedback(language === "hi" ? "खर्च अपडेट हो गया।" : "Expense updated.");
+      return;
+    }
+
     const { error } = await supabase.from("expenses").insert({
       category: expenseForm.category,
       amount: Number(expenseForm.amount),
@@ -229,6 +253,68 @@ export default function AdminFinanceTab({
     setSelectedEmployeeId("");
     fetchAllData();
     showFeedback(language === "hi" ? "खर्च सफलतापूर्वक दर्ज हो गया।" : "Expense logged successfully.");
+  };
+
+  const handleDeleteExpense = async (exp: any) => {
+    if (!confirm(`Delete expense "${exp.category}: ₹${exp.amount}"?`)) return;
+    const { error } = await supabase.from("expenses").delete().eq("id", exp.id);
+    if (error) { alert(error.message); return; }
+    fetchAllData();
+    showFeedback(language === "hi" ? "खर्च हटा दिया गया।" : "Expense deleted.");
+  };
+
+  const handleUpdatePurchase = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!editingPurchase) return;
+    const totalAmt = Number(editingPurchase.total_amount || 0);
+    const paidAmt = Math.min(Math.max(0, Number(editPurchaseForm.amount_paid || 0)), totalAmt);
+    const nextStatus = paidAmt === 0 ? "unpaid" : paidAmt < totalAmt ? "partially_paid" : "paid";
+
+    const { error } = await supabase
+      .from("purchases")
+      .update({
+        vendor_name: editPurchaseForm.vendor_name,
+        date: editPurchaseForm.date,
+        amount_paid: paidAmt,
+        status: nextStatus,
+      })
+      .eq("id", editingPurchase.id);
+    if (error) { alert(error.message); return; }
+
+    await supabase
+      .from("dues")
+      .update({
+        entity_name: editPurchaseForm.vendor_name,
+        amount_paid: paidAmt,
+        status: paidAmt >= totalAmt ? "cleared" : "pending",
+      })
+      .eq("linked_purchase_id", editingPurchase.id);
+
+    setEditingPurchase(null);
+    fetchAllData();
+    showFeedback(language === "hi" ? "खरीद अपडेट हो गई।" : "Purchase updated.");
+  };
+
+  const handleDeletePurchase = async (pur: any) => {
+    if (!confirm(`Delete purchase from "${pur.vendor_name}" (₹${pur.total_amount})? Linked ledger entries for this purchase will also be removed.`)) return;
+    try {
+      const { data: linkedDues } = await supabase
+        .from("dues")
+        .select("id")
+        .eq("linked_purchase_id", pur.id);
+      if (linkedDues && linkedDues.length > 0) {
+        const dueIds = linkedDues.map((d: any) => d.id);
+        await supabase.from("due_payments").delete().in("due_id", dueIds);
+        await supabase.from("dues").delete().in("id", dueIds);
+      }
+      await supabase.from("purchase_items").delete().eq("purchase_id", pur.id);
+      const { error } = await supabase.from("purchases").delete().eq("id", pur.id);
+      if (error) throw error;
+      fetchAllData();
+      showFeedback(language === "hi" ? "खरीद हटा दी गई।" : "Purchase deleted.");
+    } catch (err: any) {
+      alert(`Delete Error: ${err.message}`);
+    }
   };
 
   const handleAddPurchase = async (e: FormEvent) => {
@@ -377,6 +463,28 @@ export default function AdminFinanceTab({
     e.preventDefault();
     if (!dueForm.total_amount || !dueForm.entity_name) return;
     const status = dueForm.amount_paid >= dueForm.total_amount ? 'cleared' : 'pending';
+    if (editingDueId) {
+      const { error } = await supabase
+        .from("dues")
+        .update({
+          entity_name: dueForm.entity_name,
+          due_type: dueForm.due_type,
+          amount: Number(dueForm.total_amount),
+          total_amount: Number(dueForm.total_amount),
+          amount_paid: Number(dueForm.amount_paid || 0),
+          status,
+          due_date: dueForm.due_date || null,
+        })
+        .eq("id", editingDueId);
+      if (error) { alert(error.message); return; }
+      setEditingDueId(null);
+      setIsDueModalOpen(false);
+      setDueForm({ entity_name: "", due_type: "payable", total_amount: 0, amount_paid: 0, due_date: "" });
+      fetchAllData();
+      showFeedback(language === "hi" ? "बकाया प्रविष्टि अपडेट की गई।" : "Due entry updated.");
+      return;
+    }
+
     const { error } = await supabase.from("dues").insert({
       ...dueForm,
       amount: Number(dueForm.total_amount),
@@ -388,6 +496,15 @@ export default function AdminFinanceTab({
     setDueForm({ entity_name: "", due_type: "payable", total_amount: 0, amount_paid: 0, due_date: "" });
     fetchAllData();
     showFeedback(language === "hi" ? "बकाया प्रविष्टि जोड़ी गई।" : "Due entry added.");
+  };
+
+  const handleDeleteDue = async (due: any) => {
+    if (!confirm(`Delete ledger entry for "${due.entity_name}"?`)) return;
+    await supabase.from("due_payments").delete().eq("due_id", due.id);
+    const { error } = await supabase.from("dues").delete().eq("id", due.id);
+    if (error) { alert(error.message); return; }
+    fetchAllData();
+    showFeedback(language === "hi" ? "बकाया प्रविष्टि हटाई गई।" : "Due entry deleted.");
   };
 
   const handleMakePayment = async (e: FormEvent) => {
@@ -429,7 +546,9 @@ export default function AdminFinanceTab({
   // Date range filter helpers
   const isWithinDateRange = (dateString?: string) => {
     if (!dateString) return true;
-    const itemDate = new Date(dateString).toISOString().split('T')[0];
+    const d = new Date(dateString);
+    if (isNaN(d.getTime())) return true;
+    const itemDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     if (startDate && itemDate < startDate) return false;
     if (endDate && itemDate > endDate) return false;
     return true;
@@ -438,7 +557,7 @@ export default function AdminFinanceTab({
   const filteredExpenses = dbExpenses.filter(e => isWithinDateRange(e.date || e.created_at));
   const filteredPurchases = dbPurchases.filter(p => isWithinDateRange(p.date || p.created_at));
   const filteredDues = dbDues.filter(d => isWithinDateRange(d.due_date || d.created_at));
-  const filteredOrders = dbOrders.filter(o => isWithinDateRange(o.created_at));
+  const filteredOrders = dbOrders.filter(o => isRevenueOrder(o) && isWithinDateRange(o.created_at));
 
   // Calculations — Cash-basis P&L (more accurate for a small retail business)
   const totalRevenue = filteredOrders.reduce((acc, o) => acc + Number(o.total || 0), 0);
@@ -458,6 +577,50 @@ export default function AdminFinanceTab({
     return acc;
   }, {});
 
+  const handleExportFinanceCSV = () => {
+    const headers = ["Record Type", "Date", "Party / Category", "Details", "Status", "Total Amount (INR)", "Paid Amount (INR)"];
+    const rows: Array<Array<unknown>> = [
+      ...filteredOrders.map(o => [
+        "Sale",
+        o.created_at ? new Date(o.created_at).toLocaleDateString("en-IN") : "",
+        o.customer_name || "",
+        o.invoice_number || o.id?.slice(0, 8),
+        o.status || "",
+        Number(o.total || 0),
+        Number(o.total || 0),
+      ]),
+      ...filteredPurchases.map(p => [
+        "Purchase",
+        p.date || "",
+        p.vendor_name || "",
+        p.items_description || "",
+        p.status || "",
+        Number(p.total_amount || 0),
+        Number(p.amount_paid || 0),
+      ]),
+      ...filteredExpenses.map(e => [
+        "Expense",
+        e.date || "",
+        e.category || "",
+        e.description || "",
+        "paid",
+        Number(e.amount || 0),
+        Number(e.amount || 0),
+      ]),
+      ...filteredDues.map(d => [
+        `Ledger (${d.due_type})`,
+        d.due_date || "",
+        d.entity_name || "",
+        "",
+        d.status || "",
+        Number(d.total_amount || 0),
+        Number(d.amount_paid || 0),
+      ]),
+    ];
+    downloadCSV(`art-anchal-finance-${new Date().toISOString().split("T")[0]}.csv`, headers, rows);
+    showFeedback(language === "hi" ? "फाइनेंस CSV एक्सपोर्ट हो गया।" : `Exported ${rows.length} finance record(s) to CSV.`);
+  };
+
   return (
     <div className="space-y-6 animate-fade-in print:hidden">
       {feedback && (
@@ -467,9 +630,18 @@ export default function AdminFinanceTab({
         </div>
       )}
 
-      <div>
-        <h2 className="font-serif text-3xl text-brand-maroon font-light">{t("admin_finance_title")}</h2>
-        <p className="text-xs text-brand-warm-gray mt-0.5">{t("admin_finance_desc")}</p>
+      <div className="flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h2 className="font-serif text-3xl text-brand-maroon font-light">{t("admin_finance_title")}</h2>
+          <p className="text-xs text-brand-warm-gray mt-0.5">{t("admin_finance_desc")}</p>
+        </div>
+        <button
+          type="button"
+          onClick={handleExportFinanceCSV}
+          className="bg-[#1C050E] text-brand-gold border border-brand-gold/30 px-4 py-2 text-[10px] uppercase tracking-wider font-bold rounded flex items-center gap-1.5 hover:bg-brand-maroon transition"
+        >
+          <Download className="w-3.5 h-3.5" /> {language === "hi" ? "फाइनेंस CSV" : "Export Finance CSV"}
+        </button>
       </div>
 
       {/* KPI Cards */}
@@ -517,7 +689,16 @@ export default function AdminFinanceTab({
         <div className="bg-[#FAF7F2] border border-brand-gold/15 rounded-lg overflow-hidden flex flex-col h-[500px]">
           <div className="px-5 py-3 border-b border-brand-gold/15 flex justify-between items-center bg-[#1C050E] text-[#F9F5F0]">
             <h3 className="font-serif text-xs font-bold uppercase tracking-wider text-brand-gold">{tFinance("Expenses")}</h3>
-            <button onClick={() => setIsExpenseModalOpen(true)} className="text-brand-gold hover:text-white transition"><Plus className="w-4 h-4"/></button>
+            <button
+              onClick={() => {
+                setEditingExpenseId(null);
+                setExpenseForm({ category: "Operational", amount: 0, description: "", date: new Date().toISOString().split('T')[0] });
+                setIsExpenseModalOpen(true);
+              }}
+              className="text-brand-gold hover:text-white transition"
+            >
+              <Plus className="w-4 h-4"/>
+            </button>
           </div>
           <div className="overflow-y-auto p-4 space-y-3 flex-1">
             {filteredExpenses.length === 0 ? <p className="text-center text-xs text-brand-warm-gray italic py-8">{tFinance("No expenses logged.")}</p> :
@@ -525,7 +706,34 @@ export default function AdminFinanceTab({
                 <div key={exp.id} className="border-b border-brand-gold/10 pb-2 last:border-0 text-xs">
                   <div className="flex justify-between font-bold text-brand-maroon">
                     <span>{tFinance(exp.category)}</span>
-                    <span className="font-mono text-red-600">₹{Number(exp.amount).toLocaleString("en-IN")}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-red-600">₹{Number(exp.amount).toLocaleString("en-IN")}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingExpenseId(exp.id);
+                          setExpenseForm({
+                            category: exp.category || "Operational",
+                            amount: Number(exp.amount || 0),
+                            description: exp.description || "",
+                            date: exp.date || new Date().toISOString().split('T')[0],
+                          });
+                          setIsExpenseModalOpen(true);
+                        }}
+                        className="text-brand-gold-dark hover:text-brand-maroon transition"
+                        title="Edit Expense"
+                      >
+                        <Edit className="w-3 h-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteExpense(exp)}
+                        className="text-red-500 hover:text-red-700 transition"
+                        title="Delete Expense"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
                   </div>
                   <div className="flex justify-between text-[10px] text-brand-warm-gray mt-1">
                     <span className="truncate pr-2">{exp.description}</span>
@@ -550,7 +758,32 @@ export default function AdminFinanceTab({
                   <div key={pur.id} className="border border-brand-gold/10 p-3 rounded-lg text-xs bg-white space-y-2">
                     <div className="flex justify-between font-bold text-brand-maroon">
                       <span className="truncate pr-2">{pur.vendor_name}</span>
-                      <span className="font-mono">{tFinance("Total: ")}₹{Number(pur.total_amount).toLocaleString("en-IN")}</span>
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        <span className="font-mono">{tFinance("Total: ")}₹{Number(pur.total_amount).toLocaleString("en-IN")}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingPurchase(pur);
+                            setEditPurchaseForm({
+                              vendor_name: pur.vendor_name || "",
+                              date: pur.date || new Date().toISOString().split('T')[0],
+                              amount_paid: Number(pur.amount_paid || 0),
+                            });
+                          }}
+                          className="text-brand-gold-dark hover:text-brand-maroon transition"
+                          title="Edit Purchase"
+                        >
+                          <Edit className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeletePurchase(pur)}
+                          className="text-red-500 hover:text-red-700 transition"
+                          title="Delete Purchase"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
                     </div>
                     <div className="text-[10px] text-brand-warm-gray border-b border-brand-gold/10 pb-2 flex justify-between items-center">
                       <span>{pur.items_description}</span>
@@ -572,7 +805,16 @@ export default function AdminFinanceTab({
         <div className="bg-[#FAF7F2] border border-brand-gold/15 rounded-lg overflow-hidden flex flex-col h-[500px]">
           <div className="px-5 py-3 border-b border-brand-gold/15 flex justify-between items-center bg-[#1C050E] text-[#F9F5F0]">
             <h3 className="font-serif text-xs font-bold uppercase tracking-wider text-brand-gold">{tFinance("Ledger (Installments)")}</h3>
-            <button onClick={() => setIsDueModalOpen(true)} className="text-brand-gold hover:text-white transition"><Plus className="w-4 h-4"/></button>
+            <button
+              onClick={() => {
+                setEditingDueId(null);
+                setDueForm({ entity_name: "", due_type: "payable", total_amount: 0, amount_paid: 0, due_date: "" });
+                setIsDueModalOpen(true);
+              }}
+              className="text-brand-gold hover:text-white transition"
+            >
+              <Plus className="w-4 h-4"/>
+            </button>
           </div>
           <div className="overflow-y-auto p-4 space-y-3 flex-1">
             {filteredDues.length === 0 ? <p className="text-center text-xs text-brand-warm-gray italic py-8">{tFinance("No dues recorded.")}</p> :
@@ -582,9 +824,37 @@ export default function AdminFinanceTab({
                   <div key={due.id} className={`border border-brand-gold/20 p-3 rounded-lg text-xs ${due.status === "cleared" ? "opacity-60 bg-gray-50" : "bg-white"}`}>
                     <div className="flex justify-between font-bold">
                       <span className="text-brand-maroon truncate max-w-[120px]">{due.entity_name}</span>
-                      <span className={`font-mono ${due.due_type === "payable" ? "text-red-600" : "text-emerald-600"}`}>
-                        {due.due_type === "payable" ? tFinance("Owe: ") : tFinance("Owed: ")}₹{Number(bal).toLocaleString("en-IN")}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className={`font-mono ${due.due_type === "payable" ? "text-red-600" : "text-emerald-600"}`}>
+                          {due.due_type === "payable" ? tFinance("Owe: ") : tFinance("Owed: ")}₹{Number(bal).toLocaleString("en-IN")}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingDueId(due.id);
+                            setDueForm({
+                              entity_name: due.entity_name || "",
+                              due_type: due.due_type || "payable",
+                              total_amount: Number(due.total_amount || 0),
+                              amount_paid: Number(due.amount_paid || 0),
+                              due_date: due.due_date || "",
+                            });
+                            setIsDueModalOpen(true);
+                          }}
+                          className="text-brand-gold-dark hover:text-brand-maroon transition"
+                          title="Edit Ledger Entry"
+                        >
+                          <Edit className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteDue(due)}
+                          className="text-red-500 hover:text-red-700 transition"
+                          title="Delete Ledger Entry"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
                     </div>
                     <div className="text-[9px] text-brand-warm-gray mt-1 flex justify-between">
                       <span>{tFinance("Total: ")}₹{Number(due.total_amount).toLocaleString("en-IN")}</span>
@@ -610,12 +880,14 @@ export default function AdminFinanceTab({
 
       {/* --- MODALS --- */}
       {isExpenseModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-brand-maroon/40 backdrop-blur-sm" onClick={() => setIsExpenseModalOpen(false)}>
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-brand-maroon/40 backdrop-blur-sm" onClick={() => { setIsExpenseModalOpen(false); setEditingExpenseId(null); }}>
           <div className="relative w-full max-w-sm bg-[#FDFBF7] border-t sm:border border-brand-gold/25 rounded-t-3xl sm:rounded-lg shadow-2xl animate-slide-up flex flex-col max-h-[92vh] sm:max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
             {/* Header */}
             <div className="flex justify-between items-center px-5 sm:px-6 pt-5 pb-3 border-b border-brand-gold/15 flex-shrink-0">
-              <h3 className="font-serif text-xl text-brand-maroon">{tFinance("Log General Expense")}</h3>
-              <button onClick={() => setIsExpenseModalOpen(false)} className="text-brand-warm-gray hover:text-brand-maroon transition"><X className="w-5 h-5" /></button>
+              <h3 className="font-serif text-xl text-brand-maroon">
+                {editingExpenseId ? (language === "hi" ? "खर्च संपादित करें" : "Edit Expense") : tFinance("Log General Expense")}
+              </h3>
+              <button onClick={() => { setIsExpenseModalOpen(false); setEditingExpenseId(null); }} className="text-brand-warm-gray hover:text-brand-maroon transition"><X className="w-5 h-5" /></button>
             </div>
             <form onSubmit={handleAddExpense} className="flex flex-col flex-1 min-h-0">
               <div className="overflow-y-auto flex-1 px-5 sm:px-6 py-4 space-y-3">
@@ -687,7 +959,7 @@ export default function AdminFinanceTab({
               </div>
               {/* Sticky footer */}
               <div className="flex justify-end gap-3 px-5 sm:px-6 pt-4 pb-20 lg:pb-4 border-t border-brand-gold/15 bg-[#FDFBF7] flex-shrink-0">
-                <button type="button" onClick={() => setIsExpenseModalOpen(false)} className="text-brand-warm-gray uppercase tracking-wider text-[10px] font-bold px-4 py-2.5 hover:text-brand-maroon transition">{tFinance("Cancel")}</button>
+                <button type="button" onClick={() => { setIsExpenseModalOpen(false); setEditingExpenseId(null); }} className="text-brand-warm-gray uppercase tracking-wider text-[10px] font-bold px-4 py-2.5 hover:text-brand-maroon transition">{tFinance("Cancel")}</button>
                 <button type="submit" className="bg-brand-maroon text-brand-ivory uppercase tracking-widest text-[10px] font-bold px-6 py-3 hover:bg-brand-maroon/90 transition shadow">{tFinance("Save")}</button>
               </div>
             </form>
@@ -906,11 +1178,13 @@ export default function AdminFinanceTab({
       )}
 
       {isDueModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-brand-maroon/40 backdrop-blur-sm" onClick={() => setIsDueModalOpen(false)}>
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-brand-maroon/40 backdrop-blur-sm" onClick={() => { setIsDueModalOpen(false); setEditingDueId(null); }}>
           <div className="relative w-full max-w-sm bg-[#FDFBF7] border-t sm:border border-brand-gold/25 rounded-t-3xl sm:rounded-lg shadow-2xl animate-slide-up flex flex-col max-h-[92vh] sm:max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-between items-center px-5 sm:px-6 pt-5 pb-3 border-b border-brand-gold/15 flex-shrink-0">
-              <h3 className="font-serif text-xl text-brand-maroon">{tFinance("Manual Ledger Entry")}</h3>
-              <button onClick={() => setIsDueModalOpen(false)} className="text-brand-warm-gray hover:text-brand-maroon transition"><X className="w-5 h-5" /></button>
+              <h3 className="font-serif text-xl text-brand-maroon">
+                {editingDueId ? (language === "hi" ? "बकाया प्रविष्टि संपादित करें" : "Edit Ledger Entry") : tFinance("Manual Ledger Entry")}
+              </h3>
+              <button onClick={() => { setIsDueModalOpen(false); setEditingDueId(null); }} className="text-brand-warm-gray hover:text-brand-maroon transition"><X className="w-5 h-5" /></button>
             </div>
             <form onSubmit={handleAddDue} className="flex flex-col flex-1 min-h-0">
               <div className="overflow-y-auto flex-1 px-5 sm:px-6 py-4 space-y-3">
@@ -939,7 +1213,44 @@ export default function AdminFinanceTab({
                 </div>
               </div>
               <div className="flex justify-end gap-3 px-5 sm:px-6 pt-4 pb-20 lg:pb-4 border-t border-brand-gold/15 bg-[#FDFBF7] flex-shrink-0">
-                <button type="button" onClick={() => setIsDueModalOpen(false)} className="text-brand-warm-gray uppercase tracking-wider text-[10px] font-bold px-4 py-2.5 hover:text-brand-maroon transition">{tFinance("Cancel")}</button>
+                <button type="button" onClick={() => { setIsDueModalOpen(false); setEditingDueId(null); }} className="text-brand-warm-gray uppercase tracking-wider text-[10px] font-bold px-4 py-2.5 hover:text-brand-maroon transition">{tFinance("Cancel")}</button>
+                <button type="submit" className="bg-brand-maroon text-brand-ivory uppercase tracking-widest text-[10px] font-bold px-6 py-3 hover:bg-brand-maroon/90 transition shadow">{tFinance("Save")}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {editingPurchase && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-brand-maroon/40 backdrop-blur-sm" onClick={() => setEditingPurchase(null)}>
+          <div className="relative w-full max-w-sm bg-[#FDFBF7] border-t sm:border border-brand-gold/25 rounded-t-3xl sm:rounded-lg shadow-2xl animate-slide-up flex flex-col max-h-[92vh] sm:max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-between items-center px-5 sm:px-6 pt-5 pb-3 border-b border-brand-gold/15 flex-shrink-0">
+              <h3 className="font-serif text-xl text-brand-maroon">{language === "hi" ? "खरीद संपादित करें" : "Edit Purchase"}</h3>
+              <button onClick={() => setEditingPurchase(null)} className="text-brand-warm-gray hover:text-brand-maroon transition"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleUpdatePurchase} className="flex flex-col flex-1 min-h-0">
+              <div className="overflow-y-auto flex-1 px-5 sm:px-6 py-4 space-y-3">
+                <div className="space-y-1">
+                  <label className="text-[10px] uppercase font-bold block text-brand-maroon">{tFinance("Purchase Date")}</label>
+                  <input type="date" required value={editPurchaseForm.date} onChange={e => setEditPurchaseForm({ ...editPurchaseForm, date: e.target.value })} className="w-full bg-white border border-brand-gold/20 p-2 text-xs" />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] uppercase font-bold block text-brand-maroon">{tFinance("Vendor Name *")}</label>
+                  <input type="text" required value={editPurchaseForm.vendor_name} onChange={e => setEditPurchaseForm({ ...editPurchaseForm, vendor_name: e.target.value })} className="w-full bg-white border border-brand-gold/20 p-2 text-xs focus:outline-none focus:border-brand-maroon" />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] uppercase font-bold block text-brand-maroon">Total Bill (₹)</label>
+                  <div className="w-full bg-gray-100 border border-brand-gold/20 p-2 text-xs font-mono font-bold text-brand-maroon">
+                    ₹{Number(editingPurchase.total_amount || 0).toLocaleString("en-IN")}
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] uppercase font-bold block text-brand-maroon">Amount Paid (₹)</label>
+                  <input type="number" min="0" max={editingPurchase.total_amount} required value={editPurchaseForm.amount_paid} onChange={e => setEditPurchaseForm({ ...editPurchaseForm, amount_paid: Number(e.target.value) })} className="w-full bg-white border border-brand-gold/20 p-2 text-xs font-mono" />
+                </div>
+              </div>
+              <div className="flex justify-end gap-3 px-5 sm:px-6 pt-4 pb-20 lg:pb-4 border-t border-brand-gold/15 bg-[#FDFBF7] flex-shrink-0">
+                <button type="button" onClick={() => setEditingPurchase(null)} className="text-brand-warm-gray uppercase tracking-wider text-[10px] font-bold px-4 py-2.5 hover:text-brand-maroon transition">{tFinance("Cancel")}</button>
                 <button type="submit" className="bg-brand-maroon text-brand-ivory uppercase tracking-widest text-[10px] font-bold px-6 py-3 hover:bg-brand-maroon/90 transition shadow">{tFinance("Save")}</button>
               </div>
             </form>

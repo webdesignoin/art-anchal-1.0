@@ -8,7 +8,7 @@
 
 import React, { useState, useEffect, FormEvent, useRef } from "react";
 import { ViewState, UserSession } from "../../types";
-import { supabase, isMock, resolveProfileId } from "../../lib/supabase";
+import { supabase, isMock, resolveProfileId, isRevenueOrder, downloadCSV } from "../../lib/supabase";
 import {
   Plus, Edit, Trash2, Users, ShoppingBag, FileText, PhoneCall,
   TrendingUp, Printer, ArrowLeft, CheckCircle, RefreshCw, Lock,
@@ -438,8 +438,12 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
 
   // Orders
   const [orderSearch, setOrderSearch] = useState("");
+  const [orderStatusFilter, setOrderStatusFilter] = useState("all");
+  const [orderChannelFilter, setOrderChannelFilter] = useState("all");
+  const [orderDateFilter, setOrderDateFilter] = useState<"all" | "range">("all");
   const [statusModalOrder, setStatusModalOrder] = useState<any | null>(null);
   const [statusForm, setStatusForm] = useState({ status: "", tracking_number: "", shipping_carrier: "" });
+  const [restoreStockOnStatusChange, setRestoreStockOnStatusChange] = useState(true);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [deleteModalOrder, setDeleteModalOrder] = useState<any | null>(null);
   const [deleteOrderItems, setDeleteOrderItems] = useState<any[]>([]);
@@ -463,7 +467,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
         supabase.from("artisans").select("*").order("name"),
         supabase.from("collections").select("*").order("name"),
         supabase.from("leads").select("*").order("created_at", { ascending: false }),
-        supabase.from("orders").select("*").order("created_at", { ascending: false }),
+        supabase.from("orders").select("*, items:order_items(*)").order("created_at", { ascending: false }),
         supabase.from("profiles").select("*").order("name"),
       ]);
       if (s.data) setDbSarees(s.data);
@@ -515,19 +519,22 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
   // ── Date range filter helpers ──────────────────────────────────────────────
   const isWithinDateRange = (dateString?: string) => {
     if (!dateString) return true;
-    const itemDate = new Date(dateString).toISOString().split('T')[0];
+    const d = new Date(dateString);
+    if (isNaN(d.getTime())) return true;
+    const itemDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     if (startDate && itemDate < startDate) return false;
     if (endDate && itemDate > endDate) return false;
     return true;
   };
 
   const filteredDbOrders = dbOrders.filter(o => isWithinDateRange(o.created_at));
+  const paidDbOrders = filteredDbOrders.filter(isRevenueOrder);
   const filteredDbDues = dbDues.filter(d => isWithinDateRange(d.due_date || d.created_at));
   const filteredDbExpenses = dbExpenses.filter(e => isWithinDateRange(e.date || e.created_at));
   const filteredDbPurchases = dbPurchases.filter(p => isWithinDateRange(p.date || p.created_at));
 
   // ── KPI helpers ───────────────────────────────────────────────────────────
-  const totalRevenue = filteredDbOrders.reduce((s, o) => s + Number(o.total ?? 0), 0);
+  const totalRevenue = paidDbOrders.reduce((s, o) => s + Number(o.total ?? 0), 0);
   const activeLeads = dbLeads.filter(l => l.status !== "won" && l.status !== "lost").length;
   const lowStockSarees = dbSarees.filter(s => s.is_active !== false && (s.stock_quantity ?? 1) <= 2);
   const outOfStock = dbSarees.filter(s => s.is_active !== false && (s.stock_quantity ?? 1) <= 0);
@@ -543,31 +550,31 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
 
   const baseCashFloat = 0;
   const cashInHand = baseCashFloat 
-    + filteredDbOrders.filter(o => o.is_paid && o.payment_mode === "cash").reduce((sum, o) => sum + Number(o.total ?? 0), 0)
+    + paidDbOrders.filter(o => o.payment_mode === "cash").reduce((sum, o) => sum + Number(o.total ?? 0), 0)
     - filteredDbExpenses.reduce((sum, e) => sum + Number(e.amount ?? 0), 0);
 
   const baseBankBalance = 0;
   const bankBalance = baseBankBalance
-    + filteredDbOrders.filter(o => o.is_paid && ["online", "card", "upi", "bank_transfer"].includes(o.payment_mode)).reduce((sum, o) => sum + Number(o.total ?? 0), 0)
+    + paidDbOrders.filter(o => ["online", "card", "upi", "bank_transfer"].includes(o.payment_mode)).reduce((sum, o) => sum + Number(o.total ?? 0), 0)
     - filteredDbPurchases.reduce((sum, p) => sum + Number(p.amount_paid ?? 0), 0);
 
   const totalExpenses = filteredDbExpenses.reduce((sum, e) => sum + Number(e.amount ?? 0), 0);
   const totalPurchasesPaid = filteredDbPurchases.reduce((sum, p) => sum + Number(p.amount_paid ?? 0), 0);
   const netProfit = totalRevenue - totalExpenses - totalPurchasesPaid;
 
-  // Consolidated Daybook transaction feed (today only)
+  // Consolidated Daybook transaction feed (today only — exclude cancelled/refunded orders)
   const todayStr = new Date().toDateString();
   const daybookTransactions = [
-    ...dbOrders.map(o => ({
+    ...dbOrders.filter(isRevenueOrder).map(o => ({
       id: o.id,
       type: "Sale",
       number: o.invoice_number || `SAL-${o.id.slice(0, 5).toUpperCase()}`,
       date: o.created_at,
       party: o.customer_name,
       amount: o.total,
-      status: o.is_paid ? "Paid" : "Unpaid",
-      colorClass: o.is_paid ? "bg-emerald-100 text-emerald-800 border-emerald-200" : "bg-red-100 text-red-800 border-red-200",
-      mode: o.payment_mode.toUpperCase(),
+      status: "Paid",
+      colorClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
+      mode: (o.payment_mode || "ONLINE").toUpperCase(),
     })),
     ...dbPurchases.map(p => ({
       id: p.id,
@@ -942,6 +949,8 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
         tax: order.tax || 0,
         total: order.total ?? 0,
         payment_mode: order.payment_mode || 'online',
+        status: order.status,
+        is_paid: order.is_paid,
         notes: order.notes || undefined,
       });
     } catch (err: any) {
@@ -1031,6 +1040,8 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
         tax: posTaxAmt,
         total: posTotal,
         payment_mode: posPaymentMethod,
+        status: "confirmed",
+        is_paid: true,
         notes: posNotes || undefined,
       });
 
@@ -1049,25 +1060,111 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
     }
   };
 
+  // Helper: restore stock for all order_items of an order (shared by Delete and Cancel/Refund)
+  const restoreOrderStock = async (orderId: string, preloadedItems?: any[]): Promise<number> => {
+    let items: any[];
+    if (preloadedItems !== undefined) {
+      items = preloadedItems;
+    } else {
+      const { data } = await supabase
+        .from("order_items")
+        .select("saree_id, quantity")
+        .eq("order_id", orderId);
+      items = data || [];
+    }
+    const qtyBySaree = new Map<string, number>();
+    for (const item of items) {
+      if (!item.saree_id) continue;
+      const qty = Number(item.quantity || 0);
+      if (qty > 0) {
+        qtyBySaree.set(item.saree_id, (qtyBySaree.get(item.saree_id) || 0) + qty);
+      }
+    }
+    let restoredUnits = 0;
+    for (const [sareeId, qty] of qtyBySaree.entries()) {
+      const { data: sareeRow, error: fetchErr } = await supabase
+        .from("sarees")
+        .select("id, stock_quantity")
+        .eq("id", sareeId)
+        .maybeSingle();
+      if (!fetchErr && sareeRow) {
+        const nextStock = Number(sareeRow.stock_quantity ?? 0) + qty;
+        const { error: stockErr } = await supabase
+          .from("sarees")
+          .update({ stock_quantity: nextStock })
+          .eq("id", sareeId);
+        if (stockErr) throw stockErr;
+        restoredUnits += qty;
+      }
+    }
+    return restoredUnits;
+  };
+
+  // Helper: build WhatsApp notification URL with order & tracking details
+  const getWhatsAppTrackingUrl = (order: any): string | null => {
+    const digits = (order.customer_phone || "").replace(/\D/g, "");
+    if (digits.length < 10) return null;
+    const fullPhone = digits.length === 10 ? `91${digits}` : digits;
+    const refNo = order.invoice_number || order.id?.slice(0, 8).toUpperCase();
+    const itemNames = (order.items || [])
+      .map((it: any) => `${it.quantity}x ${it.product_name}`)
+      .join(", ");
+    const trackingPart = order.tracking_number
+      ? ` via ${order.shipping_carrier || "Courier"} (Tracking: ${order.tracking_number})`
+      : "";
+    const msg =
+      `Namaste ${order.customer_name || ""},\n` +
+      `Your Art & Anchal order ${refNo}` +
+      (itemNames ? ` (${itemNames})` : "") +
+      ` is currently *${String(order.status || "confirmed").toUpperCase()}*${trackingPart}.\n` +
+      `Thank you for preserving Varanasi's weaving heritage!`;
+    return `https://wa.me/${fullPhone}?text=${encodeURIComponent(msg)}`;
+  };
+
   // Order status update (for admin order management)
   const handleUpdateOrderStatus = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!statusModalOrder || !statusForm.status) return;
     setIsUpdatingStatus(true);
     try {
+      const isCancellingOrRefunding =
+        statusForm.status === "cancelled" || statusForm.status === "refunded";
+      const wasActivePaid =
+        statusModalOrder.status !== "cancelled" &&
+        statusModalOrder.status !== "refunded" &&
+        Boolean(statusModalOrder.is_paid);
+
+      const nextIsPaid = isCancellingOrRefunding
+        ? false
+        : statusForm.status === "paid"
+          ? true
+          : Boolean(statusModalOrder.is_paid);
+
       const { error } = await supabase
         .from('orders')
         .update({
           status: statusForm.status as any,
+          is_paid: nextIsPaid,
           tracking_number: statusForm.tracking_number || null,
           shipping_carrier: statusForm.shipping_carrier || null,
         })
         .eq('id', statusModalOrder.id);
       if (error) throw error;
+
+      let restoredUnits = 0;
+      if (isCancellingOrRefunding && wasActivePaid && restoreStockOnStatusChange) {
+        restoredUnits = await restoreOrderStock(statusModalOrder.id, statusModalOrder.items);
+      }
+
       setStatusModalOrder(null);
       setStatusForm({ status: "", tracking_number: "", shipping_carrier: "" });
-      fetchAllData();
-      showFeedback('Order status updated.');
+      await fetchAllData();
+      if (restoredUnits > 0) await refreshCatalog(true);
+      showFeedback(
+        restoredUnits > 0
+          ? `Order updated & ${restoredUnits} item(s) added back to shop stock.`
+          : 'Order status updated.'
+      );
     } catch (err: any) {
       alert(`Error: ${err.message}`);
     } finally {
@@ -1115,32 +1212,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
     try {
       let restoredUnits = 0;
       if (restoreStockOnDelete && validProductIds.length > 0) {
-        const qtyBySaree = new Map<string, number>();
-        for (const item of deleteOrderItems) {
-          if (!item.saree_id) continue;
-          const qty = Number(item.quantity || 0);
-          if (qty > 0) {
-            qtyBySaree.set(item.saree_id, (qtyBySaree.get(item.saree_id) || 0) + qty);
-          }
-        }
-
-        for (const [sareeId, qty] of qtyBySaree.entries()) {
-          const { data: sareeRow, error: fetchErr } = await supabase
-            .from("sarees")
-            .select("id, stock_quantity")
-            .eq("id", sareeId)
-            .maybeSingle();
-
-          if (!fetchErr && sareeRow) {
-            const nextStock = Number(sareeRow.stock_quantity ?? 0) + qty;
-            const { error: stockErr } = await supabase
-              .from("sarees")
-              .update({ stock_quantity: nextStock })
-              .eq("id", sareeId);
-            if (stockErr) throw stockErr;
-            restoredUnits += qty;
-          }
-        }
+        restoredUnits = await restoreOrderStock(deleteModalOrder.id, deleteOrderItems);
       }
 
       // Clean up child tables before deleting the order row
@@ -1204,7 +1276,10 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
   }
 
   // ── Nav items (Grouped by section for SaaS-grade UX) ─────────────────────
-  const navSections = [
+  const navSections: Array<{
+    title: string;
+    items: Array<{ id: TabType; label: string; icon: any; badge?: number }>;
+  }> = [
     {
       title: tAdmin("Dashboard"),
       items: [
@@ -1221,7 +1296,12 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
       title: tAdmin("Sales"),
       items: [
         { id: "pos" as TabType, label: tAdmin("POS Bill"), icon: IndianRupee, badge: posCart.length > 0 ? posCart.reduce((sum, item) => sum + item.quantity, 0) : undefined },
-        { id: "orders" as TabType, label: tAdmin("Order History"), icon: FileText }
+        {
+          id: "orders" as TabType,
+          label: tAdmin("Order History"),
+          icon: FileText,
+          badge: dbOrders.filter(o => isRevenueOrder(o) && ["confirmed", "paid", "processing"].includes(o.status)).length || undefined
+        }
       ]
     },
     {
@@ -1260,10 +1340,9 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
     else if (catalogStockFilter === "out_of_stock") matchesStock = stock <= 0;
     else if (catalogStockFilter === "low_stock") matchesStock = stock > 0 && stock <= 2;
 
-    const matchesDate = isWithinDateRange(s.created_at);
     const isActive = s.is_active !== false;
 
-    return matchesSearch && matchesStock && matchesDate && isActive;
+    return matchesSearch && matchesStock && isActive;
   });
 
   const CATALOG_ITEMS_PER_PAGE = 10;
@@ -1281,15 +1360,65 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
       o.shipping_address?.city,
       o.shipping_address?.zip,
     ].filter(Boolean).join(" ").toLowerCase();
+    const itemsStr = (o.items || []).map((it: any) => it.product_name).filter(Boolean).join(" ").toLowerCase();
     const matchesSearch = !q ||
                           o.customer_name?.toLowerCase().includes(q) ||
                           o.customer_phone?.toLowerCase().includes(q) ||
                           o.invoice_number?.toLowerCase().includes(q) ||
+                          o.payment_ref?.toLowerCase().includes(q) ||
                           o.id?.toLowerCase().includes(q) ||
+                          itemsStr.includes(q) ||
                           addrStr.includes(q);
-    const matchesDate = isWithinDateRange(o.created_at);
-    return matchesSearch && matchesDate;
+    const matchesStatus =
+      orderStatusFilter === "all"
+        ? true
+        : orderStatusFilter === "unfulfilled"
+          ? isRevenueOrder(o) && ["confirmed", "paid", "processing"].includes(o.status)
+          : o.status === orderStatusFilter;
+    const matchesChannel =
+      orderChannelFilter === "all"
+        ? true
+        : orderChannelFilter === "showroom"
+          ? Boolean(o.is_offline)
+          : !o.is_offline;
+    const matchesDate = orderDateFilter === "range" ? isWithinDateRange(o.created_at) : true;
+    return matchesSearch && matchesStatus && matchesChannel && matchesDate;
   });
+
+  const handleExportOrdersCSV = () => {
+    const headers = [
+      "Invoice #", "Order ID", "Date", "Customer", "Phone", "Email",
+      "Delivery Address", "Blouse Sizing", "Items", "Channel",
+      "Payment Mode", "Payment Ref", "Status", "Total (INR)"
+    ];
+    const rows = filteredOrders.map(o => {
+      const addr = [o.shipping_address?.address, o.shipping_address?.city, o.shipping_address?.zip].filter(Boolean).join(", ");
+      const sizing = [
+        o.shipping_address?.bust_size ? `Bust:${o.shipping_address.bust_size}` : null,
+        o.shipping_address?.waist_size ? `Waist:${o.shipping_address.waist_size}` : null,
+        o.shipping_address?.shoulder_width ? `Shoulder:${o.shipping_address.shoulder_width}` : null,
+      ].filter(Boolean).join(" | ");
+      const items = (o.items || []).map((it: any) => `${it.quantity}x ${it.product_name}`).join("; ");
+      return [
+        o.invoice_number || o.id?.slice(0, 8),
+        o.id,
+        o.created_at ? new Date(o.created_at).toLocaleDateString("en-IN") : "",
+        o.customer_name || "",
+        o.customer_phone || "",
+        o.customer_email || "",
+        addr,
+        sizing,
+        items,
+        o.is_offline ? "Showroom" : "Online",
+        o.payment_mode || "",
+        o.payment_ref || "",
+        o.status || "",
+        Number(o.total || 0),
+      ];
+    });
+    downloadCSV(`art-anchal-orders-${getTodayDateString()}.csv`, headers, rows);
+    showFeedback(`Exported ${rows.length} order(s) to CSV.`);
+  };
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-[#FDFBF7] font-sans text-brand-maroon pb-20 lg:pb-0" id="admin-console-view">
@@ -1664,11 +1793,19 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
 
               {/* Active range preview */}
               <p className="text-[10px] text-white/30 font-mono mt-3 text-center">
-                {startDate} → {endDate}
+                {startDate || "Beginning"} → {endDate || "Today"}
               </p>
 
               {/* Actions */}
               <div className="flex gap-2 mt-4">
+                {(startDate !== "" || endDate !== "") && (
+                  <button
+                    onClick={() => { setStartDate(""); setEndDate(""); }}
+                    className="flex-1 text-[9px] uppercase font-bold tracking-wider text-white/70 border border-white/20 py-2 rounded-lg hover:bg-white/10 transition"
+                  >
+                    {language === "hi" ? "सभी समय" : "All Time"}
+                  </button>
+                )}
                 {(startDate !== getFirstDayOfMonth() || endDate !== getTodayDateString()) && (
                   <button
                     onClick={() => { setStartDate(getFirstDayOfMonth()); setEndDate(getTodayDateString()); }}
@@ -1787,14 +1924,14 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                     <div className="mt-4 pt-4 border-t border-white/10 space-y-2">
                       <p className="text-[9px] uppercase font-bold text-brand-gold tracking-wider mb-2">{tAdmin("Recent Orders")}</p>
                       <div className="space-y-2 max-h-40 overflow-y-auto">
-                        {filteredDbOrders.length > 0 ? filteredDbOrders.slice(0, 3).map(o => (
+                        {paidDbOrders.length > 0 ? paidDbOrders.slice(0, 3).map(o => (
                           <div key={o.id} className="flex justify-between text-[10px] py-1.5 border-b border-white/5 last:border-0">
                             <span className="text-white/60 truncate max-w-[60%]">{o.invoice_number || `SAL-${o.id.slice(0,5)}`} · {o.customer_name}</span>
-                            <span className={`font-mono font-bold ${o.is_paid ? "text-emerald-400" : "text-red-400"}`}>+₹{Number(o.total ?? 0).toLocaleString("en-IN")}</span>
+                            <span className="font-mono font-bold text-emerald-400">+₹{Number(o.total ?? 0).toLocaleString("en-IN")}</span>
                           </div>
                         )) : <p className="text-[10px] text-white/30 italic">{tAdmin("No sales in this period")}</p>}
                       </div>
-                      {filteredDbOrders.length > 3 && (
+                      {paidDbOrders.length > 3 && (
                         <div className="pt-1 text-left">
                           <span
                             onClick={(e) => {
@@ -1948,7 +2085,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                       <div className="flex justify-between text-[10px]">
                         <span className="text-brand-warm-gray">{tAdmin("Cash Sales (Inflow)")}</span>
                         <span className="font-mono font-bold text-emerald-700">
-                          +₹{filteredDbOrders.filter(o => o.is_paid && o.payment_mode === "cash").reduce((sum, o) => sum + Number(o.total ?? 0), 0).toLocaleString("en-IN")}
+                          +₹{paidDbOrders.filter(o => o.payment_mode === "cash").reduce((sum, o) => sum + Number(o.total ?? 0), 0).toLocaleString("en-IN")}
                         </span>
                       </div>
                       <div className="flex justify-between text-[10px]">
@@ -1987,7 +2124,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                       <div className="flex justify-between text-[10px]">
                         <span className="text-brand-warm-gray">{tAdmin("Online/Card/UPI Sales")}</span>
                         <span className="font-mono font-bold text-emerald-700">
-                          +₹{filteredDbOrders.filter(o => o.is_paid && ["online","card","upi","bank_transfer"].includes(o.payment_mode)).reduce((sum, o) => sum + Number(o.total ?? 0), 0).toLocaleString("en-IN")}
+                          +₹{paidDbOrders.filter(o => ["online","card","upi","bank_transfer"].includes(o.payment_mode)).reduce((sum, o) => sum + Number(o.total ?? 0), 0).toLocaleString("en-IN")}
                         </span>
                       </div>
                       <div className="flex justify-between text-[10px]">
@@ -2032,6 +2169,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                     const data = months.map((m, index) => {
                       const sales = dbOrders
                         .filter(o => {
+                          if (!isRevenueOrder(o)) return false;
                           const d = new Date(o.created_at);
                           return d.getMonth() === index && d.getFullYear() === currentYear;
                         })
@@ -2881,16 +3019,61 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
           {/* ══ ORDERS TAB ════════════════════════════════════════════════ */}
           {activeTab === "orders" && (
             <div className="space-y-5 animate-fade-in print:hidden">
-              <div className="flex justify-between items-center">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
                   <h2 className="font-serif text-3xl text-brand-maroon font-light">{language === "hi" ? "ऑर्डर्स का इतिहास" : "Order History"}</h2>
-                  <p className="text-xs text-brand-warm-gray mt-0.5">{dbOrders.length} {language === "hi" ? "कुल ऑर्डर्स" : "total orders"}</p>
+                  <p className="text-xs text-brand-warm-gray mt-0.5">
+                    {filteredOrders.length} {language === "hi" ? "दिखाए गए ऑर्डर्स" : "shown"} · {dbOrders.length} {language === "hi" ? "कुल ऑर्डर्स" : "total"}
+                  </p>
                 </div>
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-brand-warm-gray" />
-                  <input type="text" value={orderSearch} onChange={e => setOrderSearch(e.target.value)}
-                    placeholder={language === "hi" ? "नाम या इनवॉइस नंबर से खोजें..." : "Search by name or invoice..."}
-                    className="bg-[#FAF7F2] border border-brand-gold/20 pl-9 pr-4 py-2.5 text-xs focus:outline-none focus:border-brand-maroon" />
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-brand-warm-gray" />
+                    <input type="text" value={orderSearch} onChange={e => setOrderSearch(e.target.value)}
+                      placeholder={language === "hi" ? "नाम, पता, उत्पाद या इनवॉइस..." : "Search name, address, item, ref..."}
+                      className="bg-[#FAF7F2] border border-brand-gold/20 pl-9 pr-4 py-2 text-xs focus:outline-none focus:border-brand-maroon rounded" />
+                  </div>
+                  <select
+                    value={orderStatusFilter}
+                    onChange={e => setOrderStatusFilter(e.target.value)}
+                    className="bg-[#FAF7F2] border border-brand-gold/20 px-3 py-2 text-xs focus:outline-none focus:border-brand-maroon rounded"
+                  >
+                    <option value="all">{language === "hi" ? "सभी स्थितियां" : "All Statuses"}</option>
+                    <option value="unfulfilled">{language === "hi" ? "पैक करने योग्य (Unfulfilled)" : "Unfulfilled (Paid)"}</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="paid">Paid</option>
+                    <option value="processing">Processing</option>
+                    <option value="shipped">Shipped</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="completed">Completed</option>
+                    <option value="pending">Pending</option>
+                    <option value="cancelled">Cancelled</option>
+                    <option value="refunded">Refunded</option>
+                  </select>
+                  <select
+                    value={orderChannelFilter}
+                    onChange={e => setOrderChannelFilter(e.target.value)}
+                    className="bg-[#FAF7F2] border border-brand-gold/20 px-3 py-2 text-xs focus:outline-none focus:border-brand-maroon rounded"
+                  >
+                    <option value="all">{language === "hi" ? "सभी माध्यम" : "All Channels"}</option>
+                    <option value="online">{language === "hi" ? "ऑनलाइन" : "Online"}</option>
+                    <option value="showroom">{language === "hi" ? "शोरूम" : "Showroom"}</option>
+                  </select>
+                  <select
+                    value={orderDateFilter}
+                    onChange={e => setOrderDateFilter(e.target.value as "all" | "range")}
+                    className="bg-[#FAF7F2] border border-brand-gold/20 px-3 py-2 text-xs focus:outline-none focus:border-brand-maroon rounded"
+                  >
+                    <option value="all">{language === "hi" ? "सभी तारीखें" : "All Dates"}</option>
+                    <option value="range">{language === "hi" ? "चयनित तिथि सीमा" : "Selected Date Range"}</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={handleExportOrdersCSV}
+                    className="bg-[#1C050E] text-brand-gold border border-brand-gold/30 px-3.5 py-2 text-[10px] uppercase tracking-wider font-bold rounded flex items-center gap-1.5 hover:bg-brand-maroon transition"
+                  >
+                    <Download className="w-3.5 h-3.5" /> CSV
+                  </button>
                 </div>
               </div>
 
@@ -2903,10 +3086,10 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                       <tr className="bg-[#1C050E] text-[#F9F5F0] text-[10px] uppercase tracking-wider">
                         <th className="px-4 py-3.5">{language === "hi" ? "इनवॉइस नंबर" : "Invoice #"}</th>
                         <th className="px-4 py-3.5">{language === "hi" ? "ग्राहक" : "Customer"}</th>
+                        <th className="px-4 py-3.5">{language === "hi" ? "उत्पाद व सिलाई" : "Items & Sizing"}</th>
                         <th className="px-4 py-3.5">{language === "hi" ? "डिलीवरी पता" : "Delivery Address"}</th>
                         <th className="px-4 py-3.5">{language === "hi" ? "तारीख" : "Date"}</th>
-                        <th className="px-4 py-3.5">{language === "hi" ? "माध्यम" : "Channel"}</th>
-                        <th className="px-4 py-3.5">{language === "hi" ? "भुगतान" : "Payment"}</th>
+                        <th className="px-4 py-3.5">{language === "hi" ? "माध्यम / भुगतान" : "Channel / Pay"}</th>
                         <th className="px-4 py-3.5 text-right">{language === "hi" ? "कुल" : "Total"}</th>
                         <th className="px-4 py-3.5 text-center">{language === "hi" ? "स्थिति" : "Status"}</th>
                         <th className="px-4 py-3.5 text-center">{language === "hi" ? "कार्रवाई" : "Actions"}</th>
@@ -2922,43 +3105,75 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                           o.shipping_address?.city,
                           o.shipping_address?.zip,
                         ].filter(Boolean).join(", ");
+                        const sizingParts = [
+                          o.shipping_address?.bust_size ? `B:${o.shipping_address.bust_size}"` : null,
+                          o.shipping_address?.waist_size ? `W:${o.shipping_address.waist_size}"` : null,
+                          o.shipping_address?.shoulder_width ? `S:${o.shipping_address.shoulder_width}"` : null,
+                        ].filter(Boolean);
+                        const waUrl = getWhatsAppTrackingUrl(o);
                         return (
-                          <tr key={o.id} className="hover:bg-brand-sand/10 transition">
-                            <td className="px-4 py-3.5 font-mono text-[10px] text-brand-gold font-bold">{o.invoice_number || o.id?.slice(0, 8)}</td>
+                          <tr key={o.id} className="hover:bg-brand-sand/10 transition align-top">
+                            <td className="px-4 py-3.5 font-mono text-[10px] text-brand-gold font-bold">
+                              <p>{o.invoice_number || o.id?.slice(0, 8)}</p>
+                              {o.payment_ref && (
+                                <p className="text-[9px] text-brand-warm-gray font-normal mt-0.5 truncate max-w-[115px]" title={o.payment_ref}>
+                                  Ref: {o.payment_ref}
+                                </p>
+                              )}
+                            </td>
                             <td className="px-4 py-3.5">
                               <p className="font-serif font-semibold">{o.customer_name}</p>
                               {o.customer_phone && <p className="text-[10px] text-brand-warm-gray font-mono">{o.customer_phone}</p>}
                             </td>
-                            <td className="px-4 py-3.5 max-w-[220px]">
+                            <td className="px-4 py-3.5 max-w-[190px]">
+                              {o.items && o.items.length > 0 ? (
+                                <div className="space-y-0.5">
+                                  {o.items.map((it: any, idx: number) => (
+                                    <p key={it.id || idx} className="text-[11px] text-brand-maroon leading-snug truncate" title={it.product_name}>
+                                      <span className="font-mono font-bold text-brand-gold-dark">{it.quantity}×</span> {it.product_name}
+                                    </p>
+                                  ))}
+                                </div>
+                              ) : (
+                                <span className="text-[10px] text-brand-warm-gray italic">—</span>
+                              )}
+                              {sizingParts.length > 0 && (
+                                <p className="text-[9px] font-mono text-brand-gold-dark bg-brand-gold/10 px-1.5 py-0.5 rounded inline-block mt-1">
+                                  Blouse: {sizingParts.join(" · ")}
+                                </p>
+                              )}
+                            </td>
+                            <td className="px-4 py-3.5 max-w-[200px]">
                               {formattedAddress ? (
                                 <p className="text-[11px] text-brand-maroon leading-snug break-words">{formattedAddress}</p>
                               ) : (
                                 <span className="text-[10px] text-brand-warm-gray italic">—</span>
                               )}
                             </td>
-                            <td className="px-4 py-3.5 text-brand-warm-gray">
+                            <td className="px-4 py-3.5 text-brand-warm-gray whitespace-nowrap">
                               {new Date(o.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
                             </td>
                             <td className="px-4 py-3.5">
-                              <span className={`text-[9px] uppercase font-bold px-2 py-0.5 rounded-full ${
+                              <span className={`text-[9px] uppercase font-bold px-2 py-0.5 rounded-full inline-block ${
                                 o.is_offline ? "bg-amber-100 text-amber-700" : "bg-blue-100 text-blue-700"
                               }`}>{o.is_offline ? (language === "hi" ? "शोरूम" : "Showroom") : (language === "hi" ? "ऑनलाइन" : "Online")}</span>
+                              <p className="font-mono uppercase text-[10px] text-brand-gold-dark mt-1">{o.payment_mode || "—"}</p>
                             </td>
-                            <td className="px-4 py-3.5 font-mono uppercase text-[10px] text-brand-gold-dark">{o.payment_mode || "—"}</td>
-                            <td className="px-4 py-3.5 font-mono font-bold text-right">₹{Number(o.total || 0).toLocaleString("en-IN")}</td>
+                            <td className="px-4 py-3.5 font-mono font-bold text-right whitespace-nowrap">₹{Number(o.total || 0).toLocaleString("en-IN")}</td>
                             <td className="px-4 py-3.5 text-center">
                               <span className={`text-[9px] uppercase font-bold px-2 py-0.5 rounded-full ${
-                                o.status === "delivered" ? "bg-emerald-100 text-emerald-700" :
+                                o.status === "delivered" || o.status === "completed" ? "bg-emerald-100 text-emerald-700" :
                                 o.status === "pending" ? "bg-amber-100 text-amber-700" :
-                                o.status === "cancelled" ? "bg-red-100 text-red-700" :
+                                o.status === "cancelled" || o.status === "refunded" ? "bg-red-100 text-red-700" :
                                 "bg-blue-100 text-blue-700"
                               }`}>{displayStatus}</span>
                             </td>
                             <td className="px-4 py-3.5 text-center">
-                              <div className="inline-flex items-center gap-3">
+                              <div className="inline-flex items-center gap-2.5">
                                 <button 
                                   onClick={() => {
                                     setStatusModalOrder(o);
+                                    setRestoreStockOnStatusChange(true);
                                     setStatusForm({ 
                                       status: o.status || "", 
                                       tracking_number: o.tracking_number || "", 
@@ -2975,6 +3190,17 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                                 >
                                   {language === "hi" ? "बिल देखें" : "View Bill"}
                                 </button>
+                                {waUrl && (
+                                  <a
+                                    href={waUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-emerald-700 hover:text-emerald-900 transition inline-flex items-center"
+                                    title="Send tracking / order update via WhatsApp"
+                                  >
+                                    <MessageSquare className="w-3.5 h-3.5" />
+                                  </a>
+                                )}
                                 <button
                                   onClick={() => handleOpenDeleteOrderModal(o)}
                                   className="text-red-600 hover:text-red-800 transition inline-flex items-center gap-1 text-[10px] uppercase font-bold tracking-widest"
@@ -2999,6 +3225,12 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                       o.shipping_address?.city,
                       o.shipping_address?.zip,
                     ].filter(Boolean).join(", ");
+                    const sizingParts = [
+                      o.shipping_address?.bust_size ? `B:${o.shipping_address.bust_size}"` : null,
+                      o.shipping_address?.waist_size ? `W:${o.shipping_address.waist_size}"` : null,
+                      o.shipping_address?.shoulder_width ? `S:${o.shipping_address.shoulder_width}"` : null,
+                    ].filter(Boolean);
+                    const waUrl = getWhatsAppTrackingUrl(o);
                     return (
                       <div key={o.id} className="p-4 bg-white hover:bg-[#FAF7F2] transition">
                         <div className="flex justify-between items-start mb-2">
@@ -3006,9 +3238,24 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                             <span className="font-mono text-[10px] text-brand-gold font-bold bg-[#1C050E] px-1.5 py-0.5 rounded">{o.invoice_number || o.id?.slice(0, 8)}</span>
                             <p className="font-serif font-bold text-base mt-1">{o.customer_name}</p>
                             {o.customer_phone && <p className="text-[10px] text-brand-warm-gray font-mono">{o.customer_phone}</p>}
+                            {o.payment_ref && <p className="text-[9px] text-brand-warm-gray font-mono">Pay Ref: {o.payment_ref}</p>}
                           </div>
                           <span className="font-mono font-bold text-sm text-brand-maroon">₹{Number(o.total || 0).toLocaleString("en-IN")}</span>
                         </div>
+                        {o.items && o.items.length > 0 && (
+                          <div className="text-[11px] text-brand-maroon mb-1.5 space-y-0.5">
+                            {o.items.map((it: any, idx: number) => (
+                              <p key={it.id || idx}>
+                                <span className="font-mono font-bold text-brand-gold-dark">{it.quantity}×</span> {it.product_name}
+                              </p>
+                            ))}
+                          </div>
+                        )}
+                        {sizingParts.length > 0 && (
+                          <p className="text-[9px] font-mono text-brand-gold-dark bg-brand-gold/10 px-2 py-0.5 rounded inline-block mb-2">
+                            Blouse: {sizingParts.join(" · ")}
+                          </p>
+                        )}
                         {formattedAddress && (
                           <p className="text-[11px] text-brand-maroon/90 bg-[#FAF7F2] border border-brand-gold/15 px-2.5 py-1.5 rounded mb-2 leading-snug">
                             <span className="font-bold uppercase text-[9px] text-brand-gold-dark mr-1">
@@ -3019,9 +3266,9 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                         )}
                         <div className="flex flex-wrap gap-2 text-[10px] uppercase font-bold tracking-wider mb-2">
                           <span className={`px-2 py-0.5 rounded-full ${
-                            o.status === "delivered" ? "bg-emerald-100 text-emerald-700" :
+                            o.status === "delivered" || o.status === "completed" ? "bg-emerald-100 text-emerald-700" :
                             o.status === "pending" ? "bg-amber-100 text-amber-700" :
-                            o.status === "cancelled" ? "bg-red-100 text-red-700" :
+                            o.status === "cancelled" || o.status === "refunded" ? "bg-red-100 text-red-700" :
                             "bg-blue-100 text-blue-700"
                           }`}>{o.status}</span>
                           <span className={`px-2 py-0.5 rounded-full ${
@@ -3035,6 +3282,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                             <button 
                               onClick={() => {
                                 setStatusModalOrder(o);
+                                setRestoreStockOnStatusChange(true);
                                 setStatusForm({ 
                                   status: o.status || "", 
                                   tracking_number: o.tracking_number || "", 
@@ -3051,6 +3299,17 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                             >
                               {language === "hi" ? "बिल देखें" : "View Bill"}
                             </button>
+                            {waUrl && (
+                              <a
+                                href={waUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-emerald-700 font-bold uppercase hover:text-emerald-900 transition inline-flex items-center"
+                                title="Send WhatsApp update"
+                              >
+                                <MessageSquare className="w-3.5 h-3.5" />
+                              </a>
+                            )}
                             <button
                               onClick={() => handleOpenDeleteOrderModal(o)}
                               className="text-red-600 font-bold uppercase hover:text-red-800 transition inline-flex items-center gap-0.5"
@@ -3597,6 +3856,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                   <option value="delivered">Delivered</option>
                   <option value="completed">Completed</option>
                   <option value="cancelled">Cancelled</option>
+                  <option value="refunded">Refunded</option>
                 </select>
               </div>
 
@@ -3624,6 +3884,25 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                   </div>
                 </div>
               )}
+
+              {(statusForm.status === 'cancelled' || statusForm.status === 'refunded') &&
+                statusModalOrder.status !== 'cancelled' &&
+                statusModalOrder.status !== 'refunded' &&
+                Boolean(statusModalOrder.is_paid) && (
+                  <label className="flex items-start gap-2.5 bg-emerald-50/70 border border-emerald-200 p-3 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={restoreStockOnStatusChange}
+                      onChange={e => setRestoreStockOnStatusChange(e.target.checked)}
+                      className="mt-0.5 accent-brand-maroon cursor-pointer"
+                    />
+                    <span className="text-[11px] text-emerald-900 leading-snug">
+                      {language === "hi"
+                        ? "रद्द/रिफंड होने पर ऑर्डर किए गए आइटम वापस दुकान के स्टॉक में जोड़ें"
+                        : "Restore ordered item stock back to shop catalog"}
+                    </span>
+                  </label>
+                )}
 
               <div className="flex justify-end gap-3 pt-6">
                 <button type="button" onClick={() => setStatusModalOrder(null)}

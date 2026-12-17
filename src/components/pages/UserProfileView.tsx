@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect } from "react";
 import { ViewState, DbOrder, DbProfile, Saree, UserSession } from "../../types";
-import { supabase, isMock, resolveProfileId } from "../../lib/supabase";
+import { supabase, isMock, resolveProfileId, isRevenueOrder } from "../../lib/supabase";
 import { 
   Heart, CreditCard, User, Package, Bell, MapPin, Phone, 
   LogOut, ArrowRight, Settings, CheckCircle, Truck, Tag, Award, 
@@ -251,9 +251,10 @@ export default function UserProfileView({
 
   if (!userSession) return null;
 
-  // Compute metrics
-  const totalSpent = orders.reduce((acc, o) => acc + Number(o.total || 0), 0);
-  const totalOrders = orders.length;
+  // Compute metrics (exclude cancelled, refunded, and unpaid pending orders)
+  const completedOrders = orders.filter(isRevenueOrder);
+  const totalSpent = completedOrders.reduce((acc, o) => acc + Number(o.total || 0), 0);
+  const totalOrders = completedOrders.length;
 
   // Determine Loyalty Guild Tier
   let guildTier = "Guild Companion";
@@ -617,7 +618,9 @@ export default function UserProfileView({
                                 <div className="space-y-1.5">
                                   <p className="text-[10px] uppercase font-bold tracking-widest text-brand-warm-gray">Dispatch Address</p>
                                   <p className="text-brand-maroon font-medium">
-                                    {order.shipping_address?.address || "Room preview / Showroom handover"}
+                                    {[order.shipping_address?.address, order.shipping_address?.city, order.shipping_address?.zip]
+                                      .filter(Boolean)
+                                      .join(", ") || "Room preview / Showroom handover"}
                                   </p>
                                 </div>
                                 <div className="space-y-1.5">

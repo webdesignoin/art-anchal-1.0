@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { createClient } from '@supabase/supabase-js';
+import { confirmOrderAndDeductStock } from './_order-confirm.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -35,35 +35,22 @@ export default async function handler(req, res) {
       const razorpayOrderId = payload.payment?.entity?.order_id || payload.order?.entity?.id;
       
       if (razorpayOrderId) {
-        // Initialize Supabase with SERVICE KEY — must bypass RLS for webhook updates
         const razorpayPaymentId = payload.payment?.entity?.id;
         const supabaseUrl = process.env.SUPABASE_URL;
         const supabaseKey = process.env.SUPABASE_SERVICE_KEY;
-        
+
         if (!supabaseUrl || !supabaseKey) {
           console.error('[webhook] Supabase service credentials missing');
           return res.status(500).json({ error: 'Database configuration missing' });
         }
-        
-        const supabase = createClient(supabaseUrl, supabaseKey);
 
-        // Update the order against public.orders schema columns
-        const { error } = await supabase
-          .from('orders')
-          .update({
-            status: 'confirmed',
-            is_paid: true,
-            payment_ref: razorpayPaymentId,
-            transaction_id: razorpayPaymentId,
-          })
-          .eq('tracking_number', razorpayOrderId);
-          
-        if (error) {
-          console.error('[webhook] Failed to update order:', error);
-        } else {
-          console.log(`[webhook] Order ${razorpayOrderId} confirmed as paid`);
-        }
-
+        await confirmOrderAndDeductStock({
+          supabaseUrl,
+          supabaseKey,
+          razorpayOrderId,
+          razorpayPaymentId,
+          source: 'webhook',
+        });
       }
     }
 

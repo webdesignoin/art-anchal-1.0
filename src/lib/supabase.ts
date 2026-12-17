@@ -680,3 +680,44 @@ export async function resolveProfileId(
 
   return null;
 }
+
+/**
+ * Returns true only for orders that represent realized revenue:
+ * paid orders that have not been cancelled, refunded, or left pending.
+ */
+export function isRevenueOrder(
+  order: { is_paid?: boolean | null; status?: string | null } | null | undefined
+): boolean {
+  if (!order) return false;
+  if (order.status === "cancelled" || order.status === "refunded" || order.status === "pending") {
+    return false;
+  }
+  return Boolean(order.is_paid) || order.status === "paid";
+}
+
+/**
+ * Trigger a client-side CSV file download with RFC-4180 cell escaping.
+ */
+export function downloadCSV(filename: string, headers: string[], rows: Array<Array<unknown>>): void {
+  const escapeCell = (val: unknown): string => {
+    const str = val === null || val === undefined ? "" : String(val);
+    if (/[",\n\r]/.test(str)) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  };
+  const csvContent = [
+    headers.map(escapeCell).join(","),
+    ...rows.map((row) => row.map(escapeCell).join(",")),
+  ].join("\r\n");
+
+  const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}

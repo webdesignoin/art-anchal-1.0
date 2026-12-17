@@ -218,6 +218,27 @@ export default function CheckoutView({ cart, clearCart, setView, userSession, se
     setErrorMsg("");
 
     try {
+      // 0. Live pre-payment stock availability check to prevent overselling
+      const sareeIds = Array.from(new Set(cart.map((item) => item.saree.id)));
+      const { data: liveSarees, error: stockCheckError } = await supabase
+        .from("sarees")
+        .select("id, name, stock_quantity")
+        .in("id", sareeIds);
+
+      if (!stockCheckError && Array.isArray(liveSarees)) {
+        const stockMap = new Map(liveSarees.map((s: any) => [s.id, Number(s.stock_quantity ?? 0)]));
+        for (const item of cart) {
+          const available = stockMap.get(item.saree.id);
+          if (available !== undefined && available < item.quantity) {
+            throw new Error(
+              available <= 0
+                ? `"${item.saree.name}" just went out of stock. Please remove it from your bag to proceed.`
+                : `Only ${available} unit(s) of "${item.saree.name}" left in stock.`
+            );
+          }
+        }
+      }
+
       const orderId = generateUUID();
 
       // 1. Create order on the backend
@@ -327,23 +348,28 @@ export default function CheckoutView({ cart, clearCart, setView, userSession, se
               return;
             }
 
-            // Mark order as confirmed + paid using actual DB schema
-            await supabase
-              .from("orders")
-              .update({
-                status: "confirmed" as any,
-                is_paid: true,
-                payment_ref: rzpResponse.razorpay_payment_id,
-              })
-              .eq("id", orderId);
+            // Confirm order & deduct stock only if server verification didn't already do so atomically
+            if (!verifyData.stock_deducted) {
+              const { data: confirmedRows } = await supabase
+                .from("orders")
+                .update({
+                  status: "confirmed" as any,
+                  is_paid: true,
+                  payment_ref: rzpResponse.razorpay_payment_id,
+                })
+                .eq("id", orderId)
+                .eq("is_paid", false)
+                .select("id");
 
-            // Deplete Inventory Stock safely
-            for (const item of cart) {
-              const newStock = Math.max(0, (item.saree.stock_quantity || 1) - item.quantity);
-              await supabase
-                .from("sarees")
-                .update({ stock_quantity: newStock })
-                .eq("id", item.saree.id);
+              if (confirmedRows && confirmedRows.length > 0) {
+                for (const item of cart) {
+                  const newStock = Math.max(0, (item.saree.stock_quantity || 1) - item.quantity);
+                  await supabase
+                    .from("sarees")
+                    .update({ stock_quantity: newStock })
+                    .eq("id", item.saree.id);
+                }
+              }
             }
 
             setGeneratedOrderId(orderId.slice(0, 8).toUpperCase());
