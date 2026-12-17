@@ -3,7 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { rateLimit } from 'express-rate-limit';
+import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
 
 // Import API handlers statically at startup (not per-request)
 import createOrderHandler from './api/create-order.js';
@@ -13,6 +13,7 @@ import webhookHandler from './api/webhook-rzp.js';
 dotenv.config();
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 3001;
 const isDev = process.env.NODE_ENV !== 'production';
 
@@ -56,12 +57,22 @@ app.use((req, res, next) => {
 });
 
 // ── Rate Limiters ─────────────────────────────────────────────────────────────
+const getClientIp = (req) => {
+  const rawIp =
+    req.ip ||
+    req.headers['x-nf-client-connection-ip'] ||
+    req.headers['x-forwarded-for']?.split(',')[0]?.trim();
+  return rawIp ? ipKeyGenerator(rawIp) : 'unknown';
+};
+
 // General API limiter: 100 requests per 15 minutes per IP
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 100,
   standardHeaders: true,  // Return rate limit info in `RateLimit-*` headers
   legacyHeaders: false,
+  keyGenerator: getClientIp,
+  validate: { ip: false, xForwardedForHeader: false },
   message: { error: 'Too many requests from this IP, please try again later.' },
   skip: () => isDev,       // Skip in development
 });
@@ -72,6 +83,8 @@ const paymentLimiter = rateLimit({
   max: 10,
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: getClientIp,
+  validate: { ip: false, xForwardedForHeader: false },
   message: { error: 'Too many payment requests. Please wait before trying again.' },
   skip: () => isDev,
 });
@@ -82,6 +95,8 @@ const webhookLimiter = rateLimit({
   max: 60,
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: getClientIp,
+  validate: { ip: false, xForwardedForHeader: false },
   message: { error: 'Webhook rate limit exceeded.' },
   skip: () => isDev,
 });

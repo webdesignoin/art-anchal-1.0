@@ -3,6 +3,18 @@
   publish = "dist"
   functions = "netlify/functions"
 
+[functions]
+  node_bundler = "esbuild"
+  external_node_modules = [
+    "express",
+    "serverless-http",
+    "razorpay",
+    "cors",
+    "dotenv",
+    "express-rate-limit",
+    "@supabase/supabase-js"
+  ]
+
 [[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/api/:splat"
