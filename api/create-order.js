@@ -6,11 +6,11 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { amount, currency = 'INR', receipt = `receipt_${Date.now()}` } = req.body;
+    const { amount, currency = 'INR', receipt = `receipt_${Date.now()}` } = req.body || {};
 
-    // Validate and sanitize amount
-    const parsedAmount = parseInt(amount, 10);
-    if (!parsedAmount || isNaN(parsedAmount) || parsedAmount < 100) {
+    // Validate and sanitize amount (integer paise >= 100)
+    const parsedAmount = Number(amount);
+    if (!Number.isFinite(parsedAmount) || !Number.isInteger(parsedAmount) || parsedAmount < 100) {
       return res.status(400).json({ error: 'Amount must be at least 100 paise (₹1)' });
     }
     // Cap at 10 crore paise (₹1,00,000) to prevent abuse
@@ -44,8 +44,15 @@ export default async function handler(req, res) {
     };
 
     const order = await razorpay.orders.create(options);
-    
-    return res.status(200).json(order);
+
+    return res.status(200).json({
+      order_id: order.id,
+      id: order.id,
+      amount: order.amount,
+      currency: order.currency,
+      receipt: order.receipt,
+      status: order.status,
+    });
   } catch (error) {
     // Log masked key for debugging auth failures
     const maskedKey = process.env.RAZORPAY_KEY_ID
@@ -53,12 +60,15 @@ export default async function handler(req, res) {
       : '(not set)';
     console.error(`[create-order] Error (key_id: ${maskedKey}):`, error);
 
+    const statusCode = error?.statusCode === 401 ? 401 : 500;
     // Surface Razorpay-specific error description when available
     const rzpDescription = error?.error?.description || error?.description;
     const clientMessage = rzpDescription
       ? `Payment gateway error: ${rzpDescription}`
-      : 'Failed to create order. Please try again.';
+      : statusCode === 401
+        ? 'Payment gateway authentication failed.'
+        : 'Failed to create order. Please try again.';
 
-    return res.status(500).json({ error: clientMessage });
+    return res.status(statusCode).json({ error: clientMessage });
   }
 }

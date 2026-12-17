@@ -11,13 +11,13 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body || {};
 
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
-      return res.status(400).json({ error: 'Missing required payment details' });
+      return res.status(400).json({ success: false, error: 'Missing required payment details' });
     }
 
-    const secret = process.env.RAZORPAY_KEY_SECRET;
+    const secret = process.env.RAZORPAY_KEY_SECRET?.trim();
     if (!secret) {
       return res.status(500).json({ error: 'Razorpay secret not configured' });
     }
@@ -29,7 +29,13 @@ export default async function handler(req, res) {
       .update(text)
       .digest('hex');
 
-    if (expectedSignature !== razorpay_signature) {
+    const expectedBuf = Buffer.from(expectedSignature, 'utf8');
+    const receivedBuf = Buffer.from(String(razorpay_signature), 'utf8');
+    const isValidSignature =
+      expectedBuf.length === receivedBuf.length &&
+      crypto.timingSafeEqual(expectedBuf, receivedBuf);
+
+    if (!isValidSignature) {
       // Signature mismatch — possible tampering. Do NOT mark as paid.
       console.error('[verify-payment] Signature mismatch! Possible payment tampering attempt.');
       return res.status(400).json({ success: false, error: 'Invalid payment signature' });

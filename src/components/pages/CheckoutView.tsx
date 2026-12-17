@@ -203,45 +203,57 @@ export default function CheckoutView({ cart, clearCart, setView, userSession, se
     e.preventDefault();
     if (!validateForm()) return;
 
+    const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID?.trim();
+    if (!razorpayKey) {
+      setErrorMsg("Payment gateway key is not configured.");
+      return;
+    }
+
+    if (typeof (window as any).Razorpay !== "function") {
+      setErrorMsg("Payment gateway script failed to load. Please refresh and try again.");
+      return;
+    }
+
     setProcessing(true);
     setErrorMsg("");
 
     try {
+      const orderId = generateUUID();
+
       // 1. Create order on the backend
-      const response = await fetch('/api/init-rzp', {
+      const response = await fetch('/api/create-order', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ amount: total * 100, currency: 'INR' }), // amount in paise
+        body: JSON.stringify({
+          amount: Math.round(total * 100), // amount in paise
+          currency: 'INR',
+          receipt: `rcpt_${orderId.slice(0, 12)}`,
+        }),
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to create Razorpay order');
-      }
-
       const text = await response.text();
-      let order;
+      let order: any;
       try {
         order = JSON.parse(text);
-      } catch (e) {
-        throw new Error(`API returned invalid JSON: '${text}' | Status: ${response.status} | URL: ${response.url} | Headers: ${JSON.stringify([...response.headers])}`);
+      } catch {
+        throw new Error(`API returned invalid JSON: '${text}' | Status: ${response.status}`);
+      }
+
+      if (!response.ok) {
+        throw new Error(order?.error || 'Failed to create Razorpay order');
+      }
+
+      const razorpayOrderId = order.order_id || order.id;
+      if (!razorpayOrderId) {
+        throw new Error('Payment gateway did not return a valid order ID');
       }
 
       // 2. Resolve true Profile ID (since userSession.id might be the auth.users ID)
       const profileId = await resolveProfileId(userSession);
 
       // 3. Pre-create order in Supabase as 'pending'
-      const orderId = generateUUID();
-      const addressJson = {
-        address: form.address,
-        city: form.city,
-        zip: form.zip,
-        bust_size: form.bustSize || null,
-        waist_size: form.waistSize || null,
-        shoulder_width: form.shoulder || null,
-      };
-
       const { error: orderError } = await supabase
         .from("orders")
         .insert({
@@ -266,7 +278,7 @@ export default function CheckoutView({ cart, clearCart, setView, userSession, se
           payment_mode: "online" as const,
           is_paid: false,
           is_offline: false,
-          tracking_number: order.id, // Store Razorpay order ID so verify-payment & webhook can find this order
+          tracking_number: razorpayOrderId, // Store Razorpay order ID so verify-payment & webhook can find this order
         });
 
       if (orderError) throw new Error(`Failed to initialize order: ${orderError.message}`);
@@ -285,71 +297,77 @@ export default function CheckoutView({ cart, clearCart, setView, userSession, se
 
       if (itemsError) throw new Error(`Failed to save items in database ledger: ${itemsError.message}`);
 
-      // 3. Open Razorpay checkout modal
+      // 4. Open Razorpay checkout modal
       const options = {
-        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+        key: razorpayKey,
         amount: order.amount,
         currency: order.currency,
         name: "Art & Anchal",
         description: "Secure Varanasi Heritage Order",
-        order_id: order.id,
-        handler: async function (response: any) {
+        order_id: razorpayOrderId,
+        handler: async function (rzpResponse: any) {
           try {
-            // OPTIMISTIC UPDATE: Show success screen & clear cart instantly
-            setGeneratedOrderId(orderId.slice(0, 8).toUpperCase());
-            setProcessing(false);
-            setOrderSuccess(true);
-            clearCart();
-
-            // 4. Verify payment signature on the backend in background
+            // Verify payment signature on the backend before confirming order
             const verifyRes = await fetch('/api/verify-payment', {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
               },
               body: JSON.stringify({
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
+                razorpay_order_id: rzpResponse.razorpay_order_id,
+                razorpay_payment_id: rzpResponse.razorpay_payment_id,
+                razorpay_signature: rzpResponse.razorpay_signature,
               }),
             });
 
-            if (verifyRes.ok) {
-              // Mark order as confirmed + paid using actual DB schema
-              await supabase
-                .from("orders")
-                .update({
-                  status: "confirmed" as any,
-                  is_paid: true,
-                  payment_ref: response.razorpay_payment_id,
-                })
-                .eq("id", orderId);
-                
-              // Deplete Inventory Stock safely
-              for (const item of cart) {
-                const newStock = Math.max(0, (item.saree.stock_quantity || 1) - item.quantity);
-                await supabase
-                  .from("sarees")
-                  .update({ stock_quantity: newStock })
-                  .eq("id", item.saree.id);
-              }
-            } else {
-              console.warn("Frontend verification failed. Relying on Webhook.");
+            const verifyData = await verifyRes.json().catch(() => ({}));
+            if (!verifyRes.ok || !verifyData.success) {
+              setErrorMsg(verifyData?.error || "Payment verification failed. Please contact support.");
+              setProcessing(false);
+              return;
             }
+
+            // Mark order as confirmed + paid using actual DB schema
+            await supabase
+              .from("orders")
+              .update({
+                status: "confirmed" as any,
+                is_paid: true,
+                payment_ref: rzpResponse.razorpay_payment_id,
+              })
+              .eq("id", orderId);
+
+            // Deplete Inventory Stock safely
+            for (const item of cart) {
+              const newStock = Math.max(0, (item.saree.stock_quantity || 1) - item.quantity);
+              await supabase
+                .from("sarees")
+                .update({ stock_quantity: newStock })
+                .eq("id", item.saree.id);
+            }
+
+            setGeneratedOrderId(orderId.slice(0, 8).toUpperCase());
+            setProcessing(false);
+            setOrderSuccess(true);
+            clearCart();
           } catch (err: any) {
-            console.warn("Background verification error:", err);
-            // We already showed success screen, so don't block the user.
+            setErrorMsg(err?.message || "Failed to verify payment. Please contact support.");
+            setProcessing(false);
           }
         },
         modal: {
           ondismiss: async function() {
-            await supabase
-              .from("orders")
-              .update({
-                status: "cancelled",
-                notes: "User abandoned payment modal."
-              })
-              .eq("id", orderId);
+            try {
+              await supabase
+                .from("orders")
+                .update({
+                  status: "cancelled",
+                  notes: "User abandoned payment modal."
+                })
+                .eq("id", orderId);
+            } catch (dbErr) {
+              console.warn("Failed to mark order cancelled on dismiss:", dbErr);
+            }
             setErrorMsg("Payment was cancelled. Your cart is preserved.");
             setProcessing(false);
           }
@@ -366,12 +384,16 @@ export default function CheckoutView({ cart, clearCart, setView, userSession, se
 
       const rzp = new (window as any).Razorpay(options);
       
-      rzp.on('payment.failed', async function (response: any) {
-        const failureReason = response.error.description || "Bank rejected payment";
-        await supabase
-          .from("orders")
-          .update({ status: "cancelled" as any, notes: `Payment failed: ${failureReason}` })
-          .eq("id", orderId);
+      rzp.on('payment.failed', async function (failedResponse: any) {
+        const failureReason = failedResponse?.error?.description || "Bank rejected payment";
+        try {
+          await supabase
+            .from("orders")
+            .update({ status: "cancelled" as any, notes: `Payment failed: ${failureReason}` })
+            .eq("id", orderId);
+        } catch (dbErr) {
+          console.warn("Failed to record payment failure:", dbErr);
+        }
         setErrorMsg(`Payment failed: ${failureReason}. Please try again.`);
         setProcessing(false);
       });

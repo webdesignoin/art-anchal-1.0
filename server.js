@@ -98,7 +98,16 @@ app.use(express.json({
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// Normalize Netlify Function rewrite path (/.netlify/functions/api/* -> /api/*)
+app.use((req, _res, next) => {
+  if (req.url.startsWith('/.netlify/functions/api')) {
+    req.url = req.url.replace(/^\/\.netlify\/functions\/api/, '/api') || '/api';
+  }
+  next();
+});
+
 // ── API Routes ─────────────────────────────────────────────────────────────────
+app.post('/api/create-order', paymentLimiter, createOrderHandler);
 app.post('/api/init-rzp', paymentLimiter, createOrderHandler);
 app.post('/api/verify-payment', paymentLimiter, verifyPaymentHandler);
 app.post('/api/webhook-rzp', webhookLimiter, webhookHandler);
