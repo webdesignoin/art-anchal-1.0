@@ -219,7 +219,7 @@ export default function App() {
               images: Array.isArray(s.images) ? s.images : [],
               category: s.category || mapCollectionToCategory(col),
               color: s.color || (Array.isArray(s.colors) && s.colors.length > 0 ? s.colors[0] : ""),
-              zariType: s.zariType || s.zari_type || "Pure Gold Zari",
+              zariType: (s.zariType || s.zari_type) === "Pure Gold Zari" ? "Gold Zari" : (s.zariType || s.zari_type || "Gold Zari"),
               weavingTechnique: s.weavingTechnique || s.weaving_technique || "Kadwa Weave",
               weaverName: s.weaverName || artisan?.name,
               weaverVillage: s.weaverVillage || artisan?.village,

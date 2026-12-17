@@ -54,7 +54,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
 
     // Zari Types
     "zari_All": "All",
-    "zari_Pure Gold Zari": "Pure Gold Zari",
+    "zari_Gold Zari": "Gold Zari",
     "zari_Tested Zari": "Tested Zari",
     "zari_Silver Zari": "Silver Zari",
     "zari_Water Gold Zari": "Water Gold Zari",
@@ -329,7 +329,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
 
     // Zari Types
     "zari_All": "सभी",
-    "zari_Pure Gold Zari": "शुद्ध सोने की ज़री",
+    "zari_Gold Zari": "गोल्ड ज़री",
     "zari_Tested Zari": "टेस्टेड ज़री",
     "zari_Silver Zari": "चांदी की ज़री",
     "zari_Water Gold Zari": "वॉटर गोल्ड ज़री",

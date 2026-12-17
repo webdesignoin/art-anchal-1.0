@@ -25,7 +25,7 @@ interface ShopViewProps {
 }
 
 const CATEGORIES = ["All", "Katan Silk", "Shikargah", "Tanchoi", "Organza / Kora", "Tissue"];
-const ZARI_TYPES = ["All", "Pure Gold Zari", "Tested Zari", "Silver Zari", "Water Gold Zari"];
+const ZARI_TYPES = ["All", "Gold Zari", "Tested Zari", "Silver Zari", "Water Gold Zari"];
 const WEAVING_TECHNIQUES = ["All", "Kadwa Weave", "Fekua Weave", "Tanchoi Weave", "Jamdani Weave"];
 const COLORS = ["All", "Ivory & Gold", "Deep Maroon", "Cobalt Blue & Gold", "Emerald Green", "Magenta Pink", "Metallic Gold"];
 

@@ -179,7 +179,7 @@ async function run() {
             images: uploadedUrls,
             collection_id: item.collection_id || null,
             colors: item.colors || [],
-            zari_type: item.zari_type || 'Pure Gold Zari',
+            zari_type: item.zari_type === 'Pure Gold Zari' || !item.zari_type ? 'Gold Zari' : item.zari_type,
             weaving_technique: item.weaving_technique || 'Kadwa Weave',
             material: item.material || '100% Pure Mulberry Katan Silk',
             artisan_id: item.artisan_id || null,

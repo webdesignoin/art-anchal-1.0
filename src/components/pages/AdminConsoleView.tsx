@@ -33,7 +33,7 @@ interface AdminConsoleViewProps {
 
 type TabType = "overview" | "catalog" | "crm" | "pos" | "orders" | "hr" | "finance" | "vendors";
 
-const TAX_RATE = 0.05; // 5% GST for heritage silk sarees (CGST 2.5% + SGST 2.5%)
+const TAX_RATE = 0; // No GST applied on bills
 
 const getFirstDayOfMonth = () => {
   const now = new Date();
@@ -54,7 +54,7 @@ const emptyLead = { name: "", email: "", phone: "", interest: "", message: "", s
 const emptyProfile = { name: "", email: "", phone: "", source: "offline" };
 const emptySaree = {
   name: "", price: 0, original_price: "", material: "", colors: "",
-  zari_type: "Pure Gold Zari", weaving_technique: "Kadwa Weave",
+  zari_type: "Gold Zari", weaving_technique: "Kadwa Weave",
   collection_id: "", artisan_id: "", images: ["", "", ""], description: "",
   drape_recommendation: "", stock_quantity: 1,
   is_bestseller: false, is_featured: false, is_new: false,
@@ -297,7 +297,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
         "Festive Styling Consultation": "त्योहार और विशेष उत्सव स्टाइलिंग",
         "Showroom Walk-in Inquiry": "शोरूम में आकर पूछताछ",
         "Initial Notes / Customization Details": "प्रारंभिक नोट्स / अनुकूलन विवरण",
-        "E.g. Wants pure gold zari, wedding date Nov 12...": "जैसे: शुद्ध सोने की ज़री चाहिए, शादी की तारीख 12 नवंबर...",
+        "E.g. Wants pure gold zari, wedding date Nov 12...": "जैसे: गोल्ड ज़री चाहिए, शादी की तारीख 12 नवंबर...",
         "Save Lead": "लीड सुरक्षित करें",
 
         // POS Billing / POS Bill
@@ -441,6 +441,12 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
   const [statusModalOrder, setStatusModalOrder] = useState<any | null>(null);
   const [statusForm, setStatusForm] = useState({ status: "", tracking_number: "", shipping_carrier: "" });
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+  const [deleteModalOrder, setDeleteModalOrder] = useState<any | null>(null);
+  const [deleteOrderItems, setDeleteOrderItems] = useState<any[]>([]);
+  const [deleteConfirmInput, setDeleteConfirmInput] = useState("");
+  const [restoreStockOnDelete, setRestoreStockOnDelete] = useState(true);
+  const [isLoadingDeleteOrder, setIsLoadingDeleteOrder] = useState(false);
+  const [isDeletingOrder, setIsDeletingOrder] = useState(false);
 
   const showFeedback = (msg: string) => {
     setFeedback(msg);
@@ -736,7 +742,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
     setSareeForm({
       name: s.name, price: s.price, original_price: s.original_price || "",
       material: s.material || "", colors: s.colors?.[0] || "",
-      zari_type: s.zari_type || "Pure Gold Zari",
+      zari_type: s.zari_type === "Pure Gold Zari" ? "Gold Zari" : (s.zari_type || "Gold Zari"),
       weaving_technique: s.weaving_technique || "Kadwa Weave",
       collection_id: s.collection_id || "", artisan_id: s.artisan_id || "",
       images: existingImages, description: s.description || "",
@@ -928,6 +934,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
         customer_name: order.customer_name || "Customer",
         customer_phone: order.customer_phone || undefined,
         customer_email: order.customer_email || undefined,
+        shipping_address: order.shipping_address || null,
         is_offline: order.is_offline ?? false,
         items: items || [],
         subtotal: order.subtotal || order.total || 0,
@@ -1010,6 +1017,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
         customer_name: selectedProfile?.name || "Walk-in Customer",
         customer_phone: selectedProfile?.phone || undefined,
         customer_email: selectedProfile?.email || undefined,
+        shipping_address: { address: "Showroom Walk-in", city: "Varanasi", zip: "221001" },
         is_offline: true,
         items: posCart.map(item => ({
           saree: item.saree,
@@ -1064,6 +1072,105 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
       alert(`Error: ${err.message}`);
     } finally {
       setIsUpdatingStatus(false);
+    }
+  };
+
+  const handleOpenDeleteOrderModal = async (order: any) => {
+    setDeleteModalOrder(order);
+    setDeleteConfirmInput("");
+    setDeleteOrderItems([]);
+    setRestoreStockOnDelete(
+      order.status !== "cancelled" &&
+      (Boolean(order.is_paid) || ["confirmed", "paid", "processing", "shipped", "delivered", "completed"].includes(order.status))
+    );
+    setIsLoadingDeleteOrder(true);
+    try {
+      const { data: items, error } = await supabase
+        .from("order_items")
+        .select("*, saree:sarees(id, name, stock_quantity)")
+        .eq("order_id", order.id);
+      if (error) throw error;
+      setDeleteOrderItems(items || []);
+    } catch (err: any) {
+      alert(`Failed to load order items: ${err.message}`);
+    } finally {
+      setIsLoadingDeleteOrder(false);
+    }
+  };
+
+  const handleConfirmDeleteOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!deleteModalOrder) return;
+
+    const validProductIds = deleteOrderItems.map(i => i.saree_id).filter(Boolean);
+    const expectedFallbackId = deleteModalOrder.id;
+    const typed = deleteConfirmInput.trim();
+    const isConfirmed = validProductIds.length > 0
+      ? validProductIds.includes(typed)
+      : typed === expectedFallbackId;
+
+    if (!isConfirmed) return;
+
+    setIsDeletingOrder(true);
+    try {
+      let restoredUnits = 0;
+      if (restoreStockOnDelete && validProductIds.length > 0) {
+        const qtyBySaree = new Map<string, number>();
+        for (const item of deleteOrderItems) {
+          if (!item.saree_id) continue;
+          const qty = Number(item.quantity || 0);
+          if (qty > 0) {
+            qtyBySaree.set(item.saree_id, (qtyBySaree.get(item.saree_id) || 0) + qty);
+          }
+        }
+
+        for (const [sareeId, qty] of qtyBySaree.entries()) {
+          const { data: sareeRow, error: fetchErr } = await supabase
+            .from("sarees")
+            .select("id, stock_quantity")
+            .eq("id", sareeId)
+            .maybeSingle();
+
+          if (!fetchErr && sareeRow) {
+            const nextStock = Number(sareeRow.stock_quantity ?? 0) + qty;
+            const { error: stockErr } = await supabase
+              .from("sarees")
+              .update({ stock_quantity: nextStock })
+              .eq("id", sareeId);
+            if (stockErr) throw stockErr;
+            restoredUnits += qty;
+          }
+        }
+      }
+
+      // Clean up child tables before deleting the order row
+      await supabase.from("invoices").delete().eq("order_id", deleteModalOrder.id);
+      const { error: itemsDelErr } = await supabase
+        .from("order_items")
+        .delete()
+        .eq("order_id", deleteModalOrder.id);
+      if (itemsDelErr) throw itemsDelErr;
+
+      const { error: orderDelErr } = await supabase
+        .from("orders")
+        .delete()
+        .eq("id", deleteModalOrder.id);
+      if (orderDelErr) throw orderDelErr;
+
+      setDeleteModalOrder(null);
+      setDeleteOrderItems([]);
+      setDeleteConfirmInput("");
+      await fetchAllData();
+      await refreshCatalog(true);
+      showFeedback(
+        restoredUnits > 0
+          ? `Order deleted and ${restoredUnits} item(s) added back to shop stock.`
+          : "Order deleted from order history."
+      );
+    } catch (err: any) {
+      alert(`Delete Error: ${err.message}`);
+    } finally {
+      setIsDeletingOrder(false);
     }
   };
 
@@ -1168,8 +1275,18 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
   );
 
   const filteredOrders = dbOrders.filter(o => {
-    const matchesSearch = o.customer_name?.toLowerCase().includes(orderSearch.toLowerCase()) ||
-                          o.invoice_number?.toLowerCase().includes(orderSearch.toLowerCase());
+    const q = orderSearch.toLowerCase();
+    const addrStr = [
+      o.shipping_address?.address,
+      o.shipping_address?.city,
+      o.shipping_address?.zip,
+    ].filter(Boolean).join(" ").toLowerCase();
+    const matchesSearch = !q ||
+                          o.customer_name?.toLowerCase().includes(q) ||
+                          o.customer_phone?.toLowerCase().includes(q) ||
+                          o.invoice_number?.toLowerCase().includes(q) ||
+                          o.id?.toLowerCase().includes(q) ||
+                          addrStr.includes(q);
     const matchesDate = isWithinDateRange(o.created_at);
     return matchesSearch && matchesDate;
   });
@@ -2720,10 +2837,6 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                               <span className="font-mono">−₹{posDiscountAmt.toLocaleString("en-IN")}</span>
                             </div>
                           )}
-                          <div className="flex justify-between text-brand-warm-gray">
-                            <span>{language === "hi" ? "जीएसटी (CGST 2.5% + SGST 2.5%)" : "GST (CGST 2.5% + SGST 2.5%)"}</span>
-                            <span className="font-mono">₹{posTaxAmt.toLocaleString("en-IN")}</span>
-                          </div>
                           <div className="flex justify-between font-bold text-sm border-t border-brand-maroon/15 pt-2 text-brand-maroon">
                             <span>{language === "hi" ? "कुल योग" : "Grand Total"}</span>
                             <span className="font-mono">₹{posTotal.toLocaleString("en-IN")}</span>
@@ -2790,6 +2903,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                       <tr className="bg-[#1C050E] text-[#F9F5F0] text-[10px] uppercase tracking-wider">
                         <th className="px-4 py-3.5">{language === "hi" ? "इनवॉइस नंबर" : "Invoice #"}</th>
                         <th className="px-4 py-3.5">{language === "hi" ? "ग्राहक" : "Customer"}</th>
+                        <th className="px-4 py-3.5">{language === "hi" ? "डिलीवरी पता" : "Delivery Address"}</th>
                         <th className="px-4 py-3.5">{language === "hi" ? "तारीख" : "Date"}</th>
                         <th className="px-4 py-3.5">{language === "hi" ? "माध्यम" : "Channel"}</th>
                         <th className="px-4 py-3.5">{language === "hi" ? "भुगतान" : "Payment"}</th>
@@ -2803,12 +2917,24 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                         const displayStatus = o.status === "delivered" ? (language === "hi" ? "वितरित" : "delivered") :
                                               o.status === "pending" ? (language === "hi" ? "लंबित" : "pending") :
                                               o.status === "cancelled" ? (language === "hi" ? "रद्द" : "cancelled") : o.status;
+                        const formattedAddress = [
+                          o.shipping_address?.address,
+                          o.shipping_address?.city,
+                          o.shipping_address?.zip,
+                        ].filter(Boolean).join(", ");
                         return (
                           <tr key={o.id} className="hover:bg-brand-sand/10 transition">
                             <td className="px-4 py-3.5 font-mono text-[10px] text-brand-gold font-bold">{o.invoice_number || o.id?.slice(0, 8)}</td>
                             <td className="px-4 py-3.5">
                               <p className="font-serif font-semibold">{o.customer_name}</p>
                               {o.customer_phone && <p className="text-[10px] text-brand-warm-gray font-mono">{o.customer_phone}</p>}
+                            </td>
+                            <td className="px-4 py-3.5 max-w-[220px]">
+                              {formattedAddress ? (
+                                <p className="text-[11px] text-brand-maroon leading-snug break-words">{formattedAddress}</p>
+                              ) : (
+                                <span className="text-[10px] text-brand-warm-gray italic">—</span>
+                              )}
                             </td>
                             <td className="px-4 py-3.5 text-brand-warm-gray">
                               {new Date(o.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
@@ -2829,25 +2955,34 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                               }`}>{displayStatus}</span>
                             </td>
                             <td className="px-4 py-3.5 text-center">
-                              <button 
-                                onClick={() => {
-                                  setStatusModalOrder(o);
-                                  setStatusForm({ 
-                                    status: o.status || "", 
-                                    tracking_number: o.tracking_number || "", 
-                                    shipping_carrier: o.shipping_carrier || "" 
-                                  });
-                                }}
-                                className="text-[10px] uppercase font-bold tracking-widest text-brand-maroon hover:text-brand-gold transition"
-                              >
-                                {language === "hi" ? "अपडेट" : "Update"}
-                              </button>
-                              <button 
-                                onClick={() => handleViewInvoice(o)}
-                                className="text-[10px] uppercase font-bold tracking-widest text-brand-gold hover:text-brand-maroon transition ml-3"
-                              >
-                                {language === "hi" ? "बिल देखें" : "View Bill"}
-                              </button>
+                              <div className="inline-flex items-center gap-3">
+                                <button 
+                                  onClick={() => {
+                                    setStatusModalOrder(o);
+                                    setStatusForm({ 
+                                      status: o.status || "", 
+                                      tracking_number: o.tracking_number || "", 
+                                      shipping_carrier: o.shipping_carrier || "" 
+                                    });
+                                  }}
+                                  className="text-[10px] uppercase font-bold tracking-widest text-brand-maroon hover:text-brand-gold transition"
+                                >
+                                  {language === "hi" ? "अपडेट" : "Update"}
+                                </button>
+                                <button 
+                                  onClick={() => handleViewInvoice(o)}
+                                  className="text-[10px] uppercase font-bold tracking-widest text-brand-gold hover:text-brand-maroon transition"
+                                >
+                                  {language === "hi" ? "बिल देखें" : "View Bill"}
+                                </button>
+                                <button
+                                  onClick={() => handleOpenDeleteOrderModal(o)}
+                                  className="text-red-600 hover:text-red-800 transition inline-flex items-center gap-1 text-[10px] uppercase font-bold tracking-widest"
+                                  title={language === "hi" ? "ऑर्डर हटाएं" : "Delete Order"}
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         );
@@ -2858,15 +2993,30 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
 
                 {/* ── MOBILE STACKED CARDS ── */}
                 <div className="lg:hidden divide-y divide-brand-gold/10">
-                  {filteredOrders.map(o => (
+                  {filteredOrders.map(o => {
+                    const formattedAddress = [
+                      o.shipping_address?.address,
+                      o.shipping_address?.city,
+                      o.shipping_address?.zip,
+                    ].filter(Boolean).join(", ");
+                    return (
                       <div key={o.id} className="p-4 bg-white hover:bg-[#FAF7F2] transition">
                         <div className="flex justify-between items-start mb-2">
                           <div>
                             <span className="font-mono text-[10px] text-brand-gold font-bold bg-[#1C050E] px-1.5 py-0.5 rounded">{o.invoice_number || o.id?.slice(0, 8)}</span>
                             <p className="font-serif font-bold text-base mt-1">{o.customer_name}</p>
+                            {o.customer_phone && <p className="text-[10px] text-brand-warm-gray font-mono">{o.customer_phone}</p>}
                           </div>
                           <span className="font-mono font-bold text-sm text-brand-maroon">₹{Number(o.total || 0).toLocaleString("en-IN")}</span>
                         </div>
+                        {formattedAddress && (
+                          <p className="text-[11px] text-brand-maroon/90 bg-[#FAF7F2] border border-brand-gold/15 px-2.5 py-1.5 rounded mb-2 leading-snug">
+                            <span className="font-bold uppercase text-[9px] text-brand-gold-dark mr-1">
+                              {language === "hi" ? "पता:" : "Ship To:"}
+                            </span>
+                            {formattedAddress}
+                          </p>
+                        )}
                         <div className="flex flex-wrap gap-2 text-[10px] uppercase font-bold tracking-wider mb-2">
                           <span className={`px-2 py-0.5 rounded-full ${
                             o.status === "delivered" ? "bg-emerald-100 text-emerald-700" :
@@ -2880,7 +3030,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                         </div>
                         <div className="flex justify-between items-center text-[10px] text-brand-warm-gray pt-2 border-t border-brand-gold/5">
                           <span>{new Date(o.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</span>
-                          <div className="flex items-center gap-4">
+                          <div className="flex items-center gap-3">
                             <span className="font-mono uppercase">{o.payment_mode || "—"}</span>
                             <button 
                               onClick={() => {
@@ -2897,14 +3047,22 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                             </button>
                             <button 
                               onClick={() => handleViewInvoice(o)}
-                              className="text-brand-gold font-bold uppercase hover:text-brand-maroon transition ml-1"
+                              className="text-brand-gold font-bold uppercase hover:text-brand-maroon transition"
                             >
                               {language === "hi" ? "बिल देखें" : "View Bill"}
+                            </button>
+                            <button
+                              onClick={() => handleOpenDeleteOrderModal(o)}
+                              className="text-red-600 font-bold uppercase hover:text-red-800 transition inline-flex items-center gap-0.5"
+                              title={language === "hi" ? "ऑर्डर हटाएं" : "Delete Order"}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
                         </div>
                       </div>
-                    ))}
+                    );
+                  })}
                 </div>
 
                 {dbOrders.length === 0 && (
@@ -3073,7 +3231,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
                     <div className="space-y-1">
                       <label className="text-[10px] uppercase font-bold block">{language === "hi" ? "जरी प्रकार" : "Zari Type"}</label>
                       <input type="text" value={sareeForm.zari_type} onChange={e => setSareeForm({ ...sareeForm, zari_type: e.target.value })}
-                        placeholder={language === "hi" ? "जैसे: शुद्ध सोना जरी" : "e.g. Pure Gold Zari"} list="zari-list"
+                        placeholder={language === "hi" ? "जैसे: गोल्ड ज़री" : "e.g. Gold Zari"} list="zari-list"
                         className="w-full bg-white border border-brand-gold/20 p-2.5 focus:outline-none focus:border-brand-maroon text-xs" />
                       <datalist id="zari-list">
                         {Array.from(new Set(dbSarees.map(s => s.zari_type).filter(Boolean))).map((z: any) => <option key={z} value={z} />)}
@@ -3481,6 +3639,125 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
           </div>
         </div>
       )}
+
+      {deleteModalOrder && (() => {
+        const validProductIds = deleteOrderItems.map(i => i.saree_id).filter(Boolean);
+        const primaryConfirmId = validProductIds[0] || deleteModalOrder.id;
+        const totalQty = deleteOrderItems.reduce((sum, i) => sum + Number(i.quantity || 0), 0);
+        const typed = deleteConfirmInput.trim();
+        const isConfirmValid = validProductIds.length > 0
+          ? validProductIds.includes(typed)
+          : typed === deleteModalOrder.id;
+
+        return (
+          <div className="fixed inset-0 bg-brand-maroon/30 backdrop-blur-sm z-[105] flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="bg-[#FAF7F2] w-full max-w-md p-5 sm:p-8 shadow-2xl relative border-t sm:border border-red-300 rounded-t-3xl sm:rounded-lg max-h-[92vh] sm:max-h-[90vh] overflow-y-auto animate-slide-up">
+              <div className="w-12 h-1.5 bg-brand-gold/20 rounded-full mx-auto sm:hidden mb-1"></div>
+              <div className="flex justify-between items-start mb-5 border-b border-brand-gold/15 pb-4">
+                <div>
+                  <h3 className="font-serif text-xl text-red-700 flex items-center gap-2">
+                    <AlertTriangle className="w-5 h-5" />
+                    {language === "hi" ? "ऑर्डर हटाएं" : "Delete Order"}
+                  </h3>
+                  <p className="text-[10px] text-brand-warm-gray font-mono font-bold uppercase tracking-widest mt-1">
+                    {deleteModalOrder.invoice_number || deleteModalOrder.id?.slice(0, 8)} • {deleteModalOrder.customer_name}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDeleteModalOrder(null)}
+                  className="text-brand-warm-gray hover:text-brand-maroon"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <form onSubmit={handleConfirmDeleteOrder} className="space-y-4 text-xs text-brand-maroon">
+                <div className="bg-white border border-brand-gold/20 rounded p-3 space-y-2">
+                  <p className="text-[10px] uppercase font-bold tracking-wider text-brand-warm-gray">
+                    {language === "hi" ? "ऑर्डर किए गए उत्पाद" : "Ordered Items"}
+                  </p>
+                  {isLoadingDeleteOrder ? (
+                    <p className="text-brand-warm-gray italic">Loading items...</p>
+                  ) : deleteOrderItems.length === 0 ? (
+                    <p className="text-brand-warm-gray italic">No line items recorded for this order.</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {deleteOrderItems.map((item, idx) => (
+                        <div key={item.id || idx} className="flex justify-between items-start gap-2 border-b border-brand-gold/10 last:border-0 pb-2 last:pb-0">
+                          <div className="min-w-0">
+                            <p className="font-serif font-semibold text-brand-maroon truncate">{item.product_name || item.saree?.name || "Saree"}</p>
+                            <p className="text-[10px] text-brand-warm-gray font-mono break-all">
+                              Product ID: <span className="text-brand-maroon font-bold select-all">{item.saree_id || "N/A"}</span>
+                            </p>
+                          </div>
+                          <span className="font-mono font-bold text-[11px] bg-brand-sand/40 px-2 py-0.5 rounded flex-shrink-0">
+                            ×{item.quantity}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {validProductIds.length > 0 && (
+                  <label className="flex items-start gap-2.5 bg-emerald-50/70 border border-emerald-200 p-3 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={restoreStockOnDelete}
+                      onChange={e => setRestoreStockOnDelete(e.target.checked)}
+                      className="mt-0.5 accent-brand-maroon cursor-pointer"
+                    />
+                    <span className="text-[11px] text-emerald-900 leading-snug">
+                      {language === "hi"
+                        ? `दुकान के स्टॉक में ${totalQty} आइटम वापस जोड़ें`
+                        : `Add ${totalQty} ordered item(s) back to shop stock`}
+                    </span>
+                  </label>
+                )}
+
+                <div className="space-y-1.5">
+                  <label className="text-[10px] uppercase font-bold block tracking-wider text-brand-maroon">
+                    {validProductIds.length > 0
+                      ? (language === "hi" ? "पुष्टि करने के लिए प्रोडक्ट आईडी लिखें" : "Type Product ID to confirm deletion")
+                      : (language === "hi" ? "पुष्टि करने के लिए ऑर्डर आईडी लिखें" : "Type Order ID to confirm deletion")}
+                  </label>
+                  <p className="text-[11px] font-mono bg-red-50 text-red-800 border border-red-200 px-2.5 py-1.5 rounded select-all break-all">
+                    {primaryConfirmId}
+                  </p>
+                  <input
+                    type="text"
+                    required
+                    value={deleteConfirmInput}
+                    onChange={e => setDeleteConfirmInput(e.target.value)}
+                    placeholder={primaryConfirmId}
+                    className="w-full bg-white border border-brand-gold/30 p-2.5 font-mono text-xs focus:outline-none focus:border-red-600"
+                  />
+                </div>
+
+                <div className="flex justify-end gap-3 pt-4 border-t border-brand-gold/15">
+                  <button
+                    type="button"
+                    onClick={() => setDeleteModalOrder(null)}
+                    className="text-brand-warm-gray uppercase text-[10px] font-bold px-4 py-2 hover:text-brand-maroon transition tracking-widest"
+                  >
+                    {language === "hi" ? "रद्द करें" : "Cancel"}
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={!isConfirmValid || isLoadingDeleteOrder || isDeletingOrder}
+                    className="bg-red-600 hover:bg-red-700 disabled:bg-red-300 disabled:cursor-not-allowed text-white uppercase tracking-widest text-[10px] font-bold px-5 py-3 transition shadow"
+                  >
+                    {isDeletingOrder
+                      ? (language === "hi" ? "हटा रहा है..." : "Deleting...")
+                      : (language === "hi" ? "ऑर्डर हटाएं" : "Delete Order")}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        );
+      })()}
 
     </div>
   );

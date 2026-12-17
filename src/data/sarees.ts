@@ -51,7 +51,7 @@ export const SAREES: Saree[] = [
     ],
     category: "Katan Silk",
     color: "Ivory & Gold",
-    zariType: "Pure Gold Zari",
+    zariType: "Gold Zari",
     weavingTechnique: "Kadwa Weave",
     material: "100% Pure Mulberry Katan Silk",
     weaverName: "Ramprasad Maurya",
@@ -83,7 +83,7 @@ export const SAREES: Saree[] = [
     ],
     category: "Shikargah",
     color: "Deep Maroon",
-    zariType: "Pure Gold Zari",
+    zariType: "Gold Zari",
     weavingTechnique: "Kadwa Weave",
     material: "Pure Twill-woven Katan Silk",
     weaverName: "Kabir Ahmed",
@@ -209,7 +209,7 @@ export const SAREES: Saree[] = [
     ],
     category: "Tissue",
     color: "Metallic Gold",
-    zariType: "Pure Gold Zari",
+    zariType: "Gold Zari",
     weavingTechnique: "Jamdani Weave",
     material: "Pure metallic Zari weft with Silk warp",
     weaverName: "Ramprasad Maurya",
@@ -434,7 +434,7 @@ export const TESTIMONIALS: Testimonial[] = [
 export const FAQS = [
   {
     question: "Do you supply certificates of authenticity for the Zari?",
-    answer: "Yes. Every saree in our 'Pure Gold Zari' series is accompanied by a laboratory certificate of purity, confirming the material details, precious metal weight analysis, and a signed letter from the weaver family."
+    answer: "Yes. Every saree in our 'Gold Zari' series is accompanied by a detailed specification card confirming material details, zari work, and workshop origin from the weaver family."
   },
   {
     question: "How long does a heritage Banarasi saree take to weave?",
