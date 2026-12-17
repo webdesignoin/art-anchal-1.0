@@ -111,7 +111,9 @@ app.use(express.json({
   }
 }));
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __dirname = import.meta.url
+  ? path.dirname(fileURLToPath(import.meta.url))
+  : process.cwd();
 
 // Normalize Netlify Function rewrite path (/.netlify/functions/api/* -> /api/*)
 app.use((req, _res, next) => {
