@@ -78,7 +78,7 @@ export default function Footer({ setView }: FooterProps) {
               <div className="flex items-start gap-2 sm:gap-3">
                 <Gem className="w-4 h-4 sm:w-5 sm:h-5 text-brand-gold flex-shrink-0 mt-0.5" />
                 <span className="text-[11px] sm:text-xs text-[#C7B7AE] font-medium leading-snug sm:leading-relaxed">
-                  {language === "hi" ? "प्रमाणित 24k सोना और चांदी ज़री" : "Certified 24k Gold & Silver Zari"}
+                  {language === "hi" ? "वाराणसी से प्रमाणित बुनाई और उत्तम ज़री" : "Verified Varanasi Craft & Fine Zari"}
                 </span>
               </div>
               <div className="flex items-start gap-2 sm:gap-3">
