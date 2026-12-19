@@ -448,7 +448,59 @@ export default function LoginRegisterView({
 
                     {!isLogin && (
                       <p className="text-[10px] text-[#E5D5C0]/55 text-center leading-relaxed">
-                        {tAuth("By registering you agree to our Heritage Craft Privacy Charter and Cooperative Terms of Service.")}
+                        {language === "hi" ? (
+                          <>
+                            पंजीकरण करके आप हमारी{" "}
+                            <a
+                              href="/privacy-policy"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                setView("privacy-policy");
+                              }}
+                              className="text-[#E5C98B] hover:text-[#FDFBF7] underline cursor-pointer transition"
+                            >
+                              गोपनीयता नीति
+                            </a>{" "}
+                            और{" "}
+                            <a
+                              href="/terms-of-service"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                setView("terms-of-service");
+                              }}
+                              className="text-[#E5C98B] hover:text-[#FDFBF7] underline cursor-pointer transition"
+                            >
+                              सेवा की शर्तों
+                            </a>{" "}
+                            से सहमत होते हैं।
+                          </>
+                        ) : (
+                          <>
+                            By registering you agree to our{" "}
+                            <a
+                              href="/privacy-policy"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                setView("privacy-policy");
+                              }}
+                              className="text-[#E5C98B] hover:text-[#FDFBF7] underline cursor-pointer transition"
+                            >
+                              Privacy Policy
+                            </a>{" "}
+                            and{" "}
+                            <a
+                              href="/terms-of-service"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                setView("terms-of-service");
+                              }}
+                              className="text-[#E5C98B] hover:text-[#FDFBF7] underline cursor-pointer transition"
+                            >
+                              Terms of Service
+                            </a>
+                            .
+                          </>
+                        )}
                       </p>
                     )}
 

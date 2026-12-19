@@ -116,7 +116,7 @@ export default function ContactView({ userSession }: ContactViewProps) {
                 <Mail className="w-5 h-5 text-brand-gold flex-shrink-0 mt-1" />
                 <div className="space-y-1 text-xs">
                   <strong className="block text-brand-maroon uppercase tracking-wide">{t("contact_email_label")}</strong>
-                  <span className="text-brand-gold underline block">artandanchal.heritage@gmail.com</span>
+                  <a href="mailto:banarasizarihouse@gmail.com" className="text-brand-gold underline block">banarasizarihouse@gmail.com</a>
                 </div>
               </div>
             </div>

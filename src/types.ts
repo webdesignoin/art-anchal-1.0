@@ -84,7 +84,10 @@ export type ViewState =
   | "wishlist"
   | "login-register"
   | "admin-console"
-  | "user-profile";
+  | "user-profile"
+  | "privacy-policy"
+  | "terms-of-service"
+  | "artisan-security-code";
 
 export interface SavedAddress {
   id: string;

@@ -241,13 +241,34 @@ export default function Footer({ setView }: FooterProps) {
             <p>© {new Date().getFullYear()} {t("foot_rights")}</p>
           </div>
           <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 sm:gap-8">
-            <a href="#" className="hover:text-brand-gold transition cursor-pointer">
+            <a
+              href="/artisan-security-code"
+              onClick={(e) => {
+                e.preventDefault();
+                navTo("artisan-security-code");
+              }}
+              className="hover:text-brand-gold transition cursor-pointer"
+            >
               {language === "hi" ? "कारीगर सुरक्षा कोड" : "Security Code of Artisans"}
             </a>
-            <a href="#" className="hover:text-brand-gold transition cursor-pointer">
+            <a
+              href="/privacy-policy"
+              onClick={(e) => {
+                e.preventDefault();
+                navTo("privacy-policy");
+              }}
+              className="hover:text-brand-gold transition cursor-pointer"
+            >
               {language === "hi" ? "गोपनीयता नीति" : "Privacy Policy"}
             </a>
-            <a href="#" className="hover:text-brand-gold transition cursor-pointer">
+            <a
+              href="/terms-of-service"
+              onClick={(e) => {
+                e.preventDefault();
+                navTo("terms-of-service");
+              }}
+              className="hover:text-brand-gold transition cursor-pointer"
+            >
               {language === "hi" ? "सेवा की शर्तें" : "Terms of Service"}
             </a>
           </div>

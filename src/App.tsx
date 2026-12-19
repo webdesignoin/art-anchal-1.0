@@ -27,6 +27,9 @@ import WishlistView from "./components/pages/WishlistView";
 import LoginRegisterView from "./components/pages/LoginRegisterView";
 import AdminConsoleView from "./components/pages/AdminConsoleView";
 import UserProfileView from "./components/pages/UserProfileView";
+import PrivacyPolicyView from "./components/pages/PrivacyPolicyView";
+import TermsOfServiceView from "./components/pages/TermsOfServiceView";
+import ArtisanSecurityCodeView from "./components/pages/ArtisanSecurityCodeView";
 import ErrorView from "./components/pages/ErrorView";
 
 import { Sparkles, Eye, ShoppingBag, CheckCircle } from "lucide-react";
@@ -418,6 +421,15 @@ export default function App() {
       case "checkout":
         document.title = "Secure Checkout | Banarasi Zari House";
         break;
+      case "privacy-policy":
+        document.title = "Privacy Policy | Banarasi Zari House";
+        break;
+      case "terms-of-service":
+        document.title = "Terms of Service | Banarasi Zari House";
+        break;
+      case "artisan-security-code":
+        document.title = "Security Code of Artisans | Banarasi Zari House";
+        break;
       default:
         document.title = "Banarasi Zari House";
     }
@@ -705,6 +717,18 @@ export default function App() {
             setSelectedSareeId={setSelectedSareeId}
             sessionReady={sessionReady}
           />
+        )}
+
+        {currentView === "privacy-policy" && (
+          <PrivacyPolicyView setView={setView} />
+        )}
+
+        {currentView === "terms-of-service" && (
+          <TermsOfServiceView setView={setView} />
+        )}
+
+        {currentView === "artisan-security-code" && (
+          <ArtisanSecurityCodeView setView={setView} />
         )}
       </main>
 
