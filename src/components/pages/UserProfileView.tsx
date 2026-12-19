@@ -173,7 +173,7 @@ export default function UserProfileView({
         email: profile.email || userSession?.email || "" 
       };
       setUserSession(updatedSession);
-      localStorage.setItem("art_anchal_user", JSON.stringify(updatedSession));
+      localStorage.setItem("bzh_user", JSON.stringify(updatedSession));
       
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
@@ -241,7 +241,7 @@ export default function UserProfileView({
         await supabase.auth.signOut();
       }
       setUserSession(null);
-      localStorage.removeItem("art_anchal_user");
+      localStorage.removeItem("bzh_user");
       setView("home");
       window.scrollTo(0, 0);
     } catch (err) {
@@ -776,7 +776,7 @@ export default function UserProfileView({
                     <div>
                       <h3 className="font-serif text-lg font-bold text-brand-maroon">Vaulted Security</h3>
                       <p className="text-xs text-brand-warm-gray mt-1 leading-relaxed">
-                        To remain fully PCI-DSS compliant, card data is not stored locally on Art&Anchal servers. Your cards are securely vaulted in the Razorpay Network.
+                        To remain fully PCI-DSS compliant, card data is not stored locally on Banarasi Zari House servers. Your cards are securely vaulted in the Razorpay Network.
                       </p>
                     </div>
 
@@ -818,7 +818,7 @@ export default function UserProfileView({
                     <span className="text-[8px] uppercase tracking-widest font-mono text-brand-gold font-bold">Registration Alert</span>
                     <h4 className="font-serif text-base text-brand-maroon mt-1">Guild Membership Authenticated</h4>
                     <p className="text-xs text-brand-warm-gray mt-1 leading-relaxed">
-                      Welcome to Art&Anchal. You have been granted Initiate level access to seasonal launches and physical boutique drape previews.
+                      Welcome to Banarasi Zari House. You have been granted Initiate level access to seasonal launches and physical boutique drape previews.
                     </p>
                   </div>
                 </div>

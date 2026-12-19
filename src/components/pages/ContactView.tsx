@@ -134,7 +134,7 @@ export default function ContactView({ userSession }: ContactViewProps) {
                 <div className="w-4 h-4 rounded-full bg-brand-maroon animate-ping absolute"></div>
                 <div className="w-4 h-4 rounded-full bg-brand-maroon border-2 border-brand-ivory z-10"></div>
                 <span className="bg-[#1C050E] text-brand-ivory text-[8px] uppercase tracking-widest font-mono mt-1 px-1.5 py-0.5 whitespace-nowrap shadow-md">
-                  Art&Anchal Varanasi Guild
+                  Banarasi Zari House Varanasi Guild
                 </span>
               </div>
               <div className="relative z-10 text-[9px] text-brand-warm-gray uppercase tracking-widest bg-[#FDFBF7]/90 px-3 py-2 border border-brand-gold/15">

@@ -144,7 +144,7 @@ export default function CollectionsView({ setView, setSelectedCategory, collecti
                           <li className="flex items-center space-x-2"><span className="w-1 h-1 rounded-full bg-brand-gold"></span><span>{language === "hi" ? "ताना: शुद्ध शहतूत" : "Warp: Pure Mulberry"}</span></li>
                           <li className="flex items-center space-x-2"><span className="w-1 h-1 rounded-full bg-brand-gold"></span><span>{language === "hi" ? "बाना: जरी / रेशम" : "Weft: Zari / Resham"}</span></li>
                           <li className="flex items-center space-x-2"><span className="w-1 h-1 rounded-full bg-brand-gold"></span><span>{language === "hi" ? "विरासत कलाकृतियाँ" : "Heritage Craft"}</span></li>
-                          <li className="flex items-center space-x-2"><span className="w-1 h-1 rounded-full bg-brand-gold"></span><span>{language === "hi" ? "प्रमाणित शुद्धता" : "Certified Purity"}</span></li>
+                          <li className="flex items-center space-x-2"><span className="w-1 h-1 rounded-full bg-brand-gold"></span><span>{language === "hi" ? "असली बनारसी शुद्धता" : "Authentic Banarasi"}</span></li>
                         </ul>
                       </div>
                     </div>

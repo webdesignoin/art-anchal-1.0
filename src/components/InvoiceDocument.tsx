@@ -88,7 +88,12 @@ export default function InvoiceDocument({ invoice, onBack }: InvoiceDocumentProp
               <span className="bg-brand-maroon text-brand-ivory text-[9px] uppercase tracking-[0.2em] font-bold px-2.5 py-1 inline-block">
                 SHIPPING LABEL &amp; PACKING SLIP
               </span>
-              <h2 className="font-serif text-2xl text-brand-maroon mt-2">Art&amp;Anchal</h2>
+              <div className="flex items-center gap-2.5 mt-2">
+                <img src="/bzh_emblem_transparent.png" alt="Banarasi Zari House" className="w-8 h-8 object-contain shrink-0" />
+                <h2 className="font-serif text-xl sm:text-2xl font-bold text-brand-maroon tracking-wide">
+                  Banarasi <span className="italic text-brand-gold">Zari</span> House
+                </h2>
+              </div>
               <p className="text-[10px] text-brand-warm-gray">
                 From: Vishwanath Gali, Kotwalipura, Lahori Tola, Varanasi, UP 221001 · +91 75250 51124
               </p>
@@ -167,7 +172,12 @@ export default function InvoiceDocument({ invoice, onBack }: InvoiceDocumentProp
         {/* Header */}
         <div className="flex justify-between items-start border-b-[3px] border-double border-brand-maroon/30 pb-6">
           <div className="space-y-1.5">
-            <h1 className="font-serif text-3.5xl text-brand-maroon tracking-wider font-light">Art&Anchal</h1>
+            <div className="flex items-center gap-3">
+              <img src="/bzh_emblem_transparent.png" alt="Banarasi Zari House" className="w-11 h-11 object-contain shrink-0" />
+              <h1 className="font-serif text-2xl sm:text-3xl text-brand-maroon tracking-wide font-bold">
+                Banarasi <span className="italic text-brand-gold">Zari</span> House
+              </h1>
+            </div>
             <p className="text-[10.5px] text-brand-warm-gray leading-relaxed font-sans">
               Varanasi Heritage Boutique & Weaving Collective<br />
               Vishwanath Gali, Kotwalipura, Lahori Tola, Varanasi, UP 221001<br />
@@ -285,7 +295,7 @@ export default function InvoiceDocument({ invoice, onBack }: InvoiceDocumentProp
             <p className="text-[10px] text-brand-warm-gray italic">Notes: {invoice.notes}</p>
           )}
           <p className="text-[10px] text-brand-warm-gray">
-            Thank you for choosing Art&Anchal — Preserving Varanasi's living heritage, one thread at a time.
+            Thank you for choosing Banarasi Zari House — Preserving Varanasi's living heritage, one thread at a time.
           </p>
           <p className="text-[9px] text-brand-warm-gray font-mono">
             E&amp;OE

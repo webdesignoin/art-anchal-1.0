@@ -129,7 +129,7 @@ async function syncOnce() {
     return { synced: 0, remaining: catalog.filter((it) => (byName.get(it.name.trim().toLowerCase())?.images?.length || 0) < 3).length };
   }
 
-  const tmpDir = path.join(process.env.TEMP || '/tmp', `aa-sync-${Date.now()}`);
+  const tmpDir = path.join(process.env.TEMP || '/tmp', `bzh-sync-${Date.now()}`);
   const inputs = [];
   for (const r of ready) {
     if (r.s2) inputs.push(r.s2);

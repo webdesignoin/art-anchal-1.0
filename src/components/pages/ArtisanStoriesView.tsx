@@ -41,8 +41,8 @@ export default function ArtisanStoriesView({
 
   // SEO: set page title dynamically
   useEffect(() => {
-    document.title = 'Artisan Stories – Art & Anchal';
-    return () => { document.title = 'Art & Anchal'; };
+    document.title = 'Artisan Stories – Banarasi Zari House';
+    return () => { document.title = 'Banarasi Zari House'; };
   }, []);
 
   return (

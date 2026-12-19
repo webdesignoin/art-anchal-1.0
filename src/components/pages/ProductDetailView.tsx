@@ -592,7 +592,7 @@ export default function ProductDetailView({
               {/* See Saree Live CTA */}
               <a
                 href={`https://wa.me/917525051124?text=${encodeURIComponent(
-                  `Hello Art & Anchal, I would love to see "${saree.name}" (${priceFormatted}) live on a WhatsApp video call!`
+                  `Hello Banarasi Zari House, I would love to see "${saree.name}" (${priceFormatted}) live on a WhatsApp video call!`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -631,11 +631,11 @@ export default function ProductDetailView({
                   title: language === "hi" ? "बुनाई कला और ज़री" : "Weaving Artistry & Zari",
                   content: language === "hi" ? (
                     <p className="text-[11px] leading-relaxed">
-                      पारंपरिक <strong className="text-[#5B0E2D]">{t(`weave_${saree.weavingTechnique}`, saree.weavingTechnique)}</strong> तकनीक से निर्मित। प्रमाणित <strong className="text-[#5B0E2D]">{t(`zari_${saree.zariType}`, saree.zariType)}</strong> का उपयोग करके बारीक विवरणों की विशेषता। प्रत्येक मास्टर-निर्मित बनारसी साड़ी को वाराणसी में अनुभवी कारीगरों द्वारा तैयार करने में 15 से 45 दिनों की कड़ी मेहनत लगती है।
+                      पारंपरिक <strong className="text-[#5B0E2D]">{t(`weave_${saree.weavingTechnique}`, saree.weavingTechnique)}</strong> तकनीक से निर्मित। उत्तम <strong className="text-[#5B0E2D]">{t(`zari_${saree.zariType}`, saree.zariType)}</strong> का उपयोग करके बारीक विवरणों की विशेषता। प्रत्येक मास्टर-निर्मित बनारसी साड़ी को वाराणसी में अनुभवी कारीगरों द्वारा तैयार करने में 15 से 45 दिनों की कड़ी मेहनत लगती है।
                     </p>
                   ) : (
                     <p className="text-[11px] leading-relaxed">
-                      Master-crafted using the traditional <strong className="text-[#5B0E2D]">{saree.weavingTechnique || "Kadwa Weave"}</strong> technique. Characterized by intricate details, using certified <strong className="text-[#5B0E2D]">{saree.zariType || "Zari threads"}</strong>. Each heritage Banarasi weave takes seasoned artisans days of meticulous work in Varanasi.
+                      Master-crafted using the traditional <strong className="text-[#5B0E2D]">{saree.weavingTechnique || "Kadwa Weave"}</strong> technique. Characterized by intricate details, using fine <strong className="text-[#5B0E2D]">{saree.zariType || "Zari threads"}</strong>. Each heritage Banarasi weave takes seasoned artisans days of meticulous work in Varanasi.
                     </p>
                   )
                 },

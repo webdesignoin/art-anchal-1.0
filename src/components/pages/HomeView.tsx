@@ -385,7 +385,7 @@ export default function HomeView({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 sm:gap-2.5 pt-0.5 sm:pt-1">
               <a
                 href={`https://wa.me/917525051124?text=${encodeURIComponent(
-                  "Hello Art & Anchal, I would love to join a live Video Call Showroom tour of your Banarasi sarees!"
+                  "Hello Banarasi Zari House, I would love to join a live Video Call Showroom tour of your Banarasi sarees!"
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"

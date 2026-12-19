@@ -62,7 +62,7 @@ export default function App() {
     }
 
     try {
-      localStorage.setItem("art_anchal_view", currentView);
+      localStorage.setItem("bzh_view", currentView);
     } catch {}
   }, [currentView, selectedSareeId, selectedCategory]);
 
@@ -138,7 +138,7 @@ export default function App() {
   const refreshCatalog = async (force = false) => {
     try {
       if (!force) {
-        const lastFetchStr = localStorage.getItem("art_anchal_last_fetch");
+        const lastFetchStr = localStorage.getItem("bzh_last_fetch");
         if (lastFetchStr) {
           const lastFetch = parseInt(lastFetchStr, 10);
           const now = Date.now();
@@ -184,11 +184,11 @@ export default function App() {
 
       if (dbArtisans) {
         setArtisans(parsedArtisans);
-        localStorage.setItem("art_anchal_artisans", JSON.stringify(parsedArtisans));
+        localStorage.setItem("bzh_artisans", JSON.stringify(parsedArtisans));
       }
       if (dbCollections) {
         setCollections(parsedCollections);
-        localStorage.setItem("art_anchal_collections", JSON.stringify(parsedCollections));
+        localStorage.setItem("bzh_collections", JSON.stringify(parsedCollections));
       }
 
       const mapCollectionToCategory = (col?: Collection): string => {
@@ -239,11 +239,11 @@ export default function App() {
             };
           });
         setSarees(onlineSarees as any[]);
-        localStorage.setItem("art_anchal_sarees", JSON.stringify(onlineSarees));
+        localStorage.setItem("bzh_sarees", JSON.stringify(onlineSarees));
       }
       
       // Update cache timestamp
-      localStorage.setItem("art_anchal_last_fetch", Date.now().toString());
+      localStorage.setItem("bzh_last_fetch", Date.now().toString());
       setDbTick((prev) => !prev);
     } catch (err) {
       console.warn("Failed to synchronize database state: ", err);
@@ -254,22 +254,22 @@ export default function App() {
   useEffect(() => {
     const initializeApp = async () => {
       try {
-        const savedCart = localStorage.getItem("art_anchal_cart");
+        const savedCart = localStorage.getItem("bzh_cart");
         if (savedCart) setCart(JSON.parse(savedCart));
 
-        const savedWish = localStorage.getItem("art_anchal_wish");
+        const savedWish = localStorage.getItem("bzh_wish");
         if (savedWish) setWishlist(JSON.parse(savedWish));
 
-        const savedUser = localStorage.getItem("art_anchal_user");
+        const savedUser = localStorage.getItem("bzh_user");
         if (savedUser) setUserSession(JSON.parse(savedUser));
 
-        const savedSarees = localStorage.getItem("art_anchal_sarees");
+        const savedSarees = localStorage.getItem("bzh_sarees");
         if (savedSarees) setSarees(JSON.parse(savedSarees));
 
-        const savedArtisans = localStorage.getItem("art_anchal_artisans");
+        const savedArtisans = localStorage.getItem("bzh_artisans");
         if (savedArtisans) setArtisans(JSON.parse(savedArtisans));
 
-        const savedCollections = localStorage.getItem("art_anchal_collections");
+        const savedCollections = localStorage.getItem("bzh_collections");
         if (savedCollections) setCollections(JSON.parse(savedCollections));
       } catch (err) {
         console.warn("Failed to retrieve localStorage persistence: ", err);
@@ -341,14 +341,14 @@ export default function App() {
               };
 
               setUserSession(newSession);
-              localStorage.setItem("art_anchal_user", JSON.stringify(newSession));
+              localStorage.setItem("bzh_user", JSON.stringify(newSession));
               setSessionReady(true); // Unblock order history + payment
 
               // Route if coming from login page or returning from an OAuth redirect
               const liveView = currentViewRef.current;
-              const oauthPending = localStorage.getItem("art_anchal_oauth_pending");
+              const oauthPending = localStorage.getItem("bzh_oauth_pending");
               if (liveView === "login-register" || oauthPending || window.location.hash.includes("access_token")) {
-                localStorage.removeItem("art_anchal_oauth_pending");
+                localStorage.removeItem("bzh_oauth_pending");
                 // Clean up any OAuth hash fragments from the URL
                 if (window.location.hash) {
                   window.history.replaceState(null, "", window.location.pathname + window.location.search);
@@ -365,7 +365,7 @@ export default function App() {
 
             if (event === "SIGNED_OUT") {
               setUserSession(null);
-              localStorage.removeItem("art_anchal_user");
+              localStorage.removeItem("bzh_user");
               setSessionReady(true);
               setView("home");
             }
@@ -390,36 +390,36 @@ export default function App() {
   useEffect(() => {
     switch (currentView) {
       case "home":
-        document.title = "Art & Anchal | Heritage Banarasi Weave Sarees";
+        document.title = "Banarasi Zari House | Heritage Banarasi Weave Sarees";
         break;
       case "shop":
-        document.title = "Shop Masterpieces | Art & Anchal Banarasi Sarees";
+        document.title = "Shop Masterpieces | Banarasi Zari House Sarees";
         break;
       case "product-detail":
         if (selectedSareeId) {
           const s = sarees.find(s => s.id === selectedSareeId);
-          document.title = s ? `${s.name} - Pure Silk Banarasi | Art & Anchal` : "Product Detail | Art & Anchal";
+          document.title = s ? `${s.name} - Pure Silk Banarasi | Banarasi Zari House` : "Product Detail | Banarasi Zari House";
         } else {
-          document.title = "Product Detail | Art & Anchal";
+          document.title = "Product Detail | Banarasi Zari House";
         }
         break;
       case "collections":
-        document.title = "Heritage Collections | Katan, Shikargah & More | Art & Anchal";
+        document.title = "Heritage Collections | Katan, Shikargah & More | Banarasi Zari House";
         break;
       case "about":
-        document.title = "Our Heritage & Craftsmanship | Art & Anchal";
+        document.title = "Our Heritage & Craftsmanship | Banarasi Zari House";
         break;
       case "artisan-stories":
-        document.title = "Master Weavers of Banaras | Art & Anchal";
+        document.title = "Master Weavers of Banaras | Banarasi Zari House";
         break;
       case "user-profile":
-        document.title = "My Dashboard | Art & Anchal";
+        document.title = "My Dashboard | Banarasi Zari House";
         break;
       case "checkout":
-        document.title = "Secure Checkout | Art & Anchal";
+        document.title = "Secure Checkout | Banarasi Zari House";
         break;
       default:
-        document.title = "Art & Anchal";
+        document.title = "Banarasi Zari House";
     }
   }, [currentView, selectedSareeId, sarees]);
 
@@ -427,12 +427,12 @@ export default function App() {
   // Sync changes back to local storage
   const saveCartToStorage = (updatedCart: CartItem[]) => {
     setCart(updatedCart);
-    localStorage.setItem("art_anchal_cart", JSON.stringify(updatedCart));
+    localStorage.setItem("bzh_cart", JSON.stringify(updatedCart));
   };
 
   const saveWishToStorage = (updatedWish: Saree[]) => {
     setWishlist(updatedWish);
-    localStorage.setItem("art_anchal_wish", JSON.stringify(updatedWish));
+    localStorage.setItem("bzh_wish", JSON.stringify(updatedWish));
   };
 
   const triggerToast = (message: string, subtext?: string) => {
@@ -519,15 +519,22 @@ export default function App() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(197,168,128,0.08)_0%,transparent_60%)] animate-pulse-slow"></div>
 
         {/* Glowing Logo */}
-        <div className="text-center relative animate-float">
-          {/* Circular weaving thread spinners */}
-          <div className="absolute inset-0 -m-10 rounded-full border border-brand-gold/10 border-t-brand-gold/40 animate-[spin_3s_linear_infinite]"></div>
-          <div className="absolute inset-0 -m-12 rounded-full border border-brand-gold/5 border-b-brand-gold/30 animate-[spin_4s_linear_infinite_reverse]"></div>
-          
-          <h1 className="serif-heading text-4.5xl sm:text-5xl font-light text-brand-ivory tracking-widest select-none relative z-10">
-            Art<span className="font-serif italic text-brand-gold">&</span>Anchal
+        <div className="flex flex-col items-center relative animate-float px-6">
+          <div className="relative flex items-center justify-center w-28 h-28 sm:w-32 sm:h-32">
+            {/* Circular weaving thread spinners */}
+            <div className="absolute inset-0 -m-3 rounded-full border border-brand-gold/10 border-t-brand-gold/40 animate-[spin_3s_linear_infinite]"></div>
+            <div className="absolute inset-0 -m-5 rounded-full border border-brand-gold/5 border-b-brand-gold/30 animate-[spin_4s_linear_infinite_reverse]"></div>
+            <img
+              src="/bzh_emblem_transparent.png"
+              alt="Banarasi Zari House"
+              className="w-24 h-24 sm:w-28 sm:h-28 object-contain relative z-10 drop-shadow-[0_0_24px_rgba(197,168,128,0.22)]"
+            />
+          </div>
+
+          <h1 className="serif-heading text-2xl sm:text-3xl font-bold text-brand-ivory tracking-wide select-none relative z-10 mt-8 text-center">
+            Banarasi <span className="font-serif italic font-bold text-brand-gold">Zari</span> House
           </h1>
-          <p className="text-[9px] uppercase tracking-[0.3em] text-brand-gold font-sans font-bold mt-3 animate-fade-in" style={{ animationDelay: '200ms', animationFillMode: 'both' }}>
+          <p className="text-[9px] uppercase tracking-[0.3em] text-brand-gold font-sans font-bold mt-2 animate-fade-in" style={{ animationDelay: '200ms', animationFillMode: 'both' }}>
             Varanasi Heritage Weaves
           </p>
         </div>

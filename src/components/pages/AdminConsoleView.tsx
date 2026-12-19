@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Art&Anchal Admin Dashboard
+ * Banarasi Zari House Admin Dashboard
  * Features: Catalog CMS (with stock), CRM Leads, POS Billing (stock deduction), Orders
  */
 
@@ -115,7 +115,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
         
         // Dashboard Overview
         "Dashboard Overview": "डैशबोर्ड अवलोकन",
-        "Art&Anchal Varanasi Boutique Management Console": "आर्ट एंड आंचल वाराणसी बुटीक प्रबंधन कंसोल",
+        "Banarasi Zari House Varanasi Boutique Management Console": "बनारसी ज़री हाउस वाराणसी बुटीक प्रबंधन कंसोल",
         "System Live · Year ": "सिस्टम लाइव · वर्ष ",
         "To Collect (Receivables)": "लेना है (Receivables)",
         "Customer unpaid dues": "ग्राहकों से बकाया राशि",
@@ -974,7 +974,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
         .insert({
           profile_id: selectedProfileId || null,
           customer_name: selectedProfile?.name || "Walk-in Customer",
-          customer_email: selectedProfile?.email || "walkin@artandanchal.com",
+          customer_email: selectedProfile?.email || "walkin@banarasizarihouse.in",
           customer_phone: selectedProfile?.phone || null,
           shipping_address: { address: "Showroom Walk-in", city: "Varanasi", zip: "221001" },
           subtotal: posSubtotal,
@@ -1114,7 +1114,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
       : "";
     const msg =
       `Namaste ${order.customer_name || ""},\n` +
-      `Your Art & Anchal order ${refNo}` +
+      `Your Banarasi Zari House order ${refNo}` +
       (itemNames ? ` (${itemNames})` : "") +
       ` is currently *${String(order.status || "confirmed").toUpperCase()}*${trackingPart}.\n` +
       `Thank you for preserving Varanasi's weaving heritage!`;
@@ -1251,7 +1251,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
     try {
       if (!isMock) await supabase.auth.signOut();
       setUserSession(null);
-      localStorage.removeItem("art_anchal_user");
+      localStorage.removeItem("bzh_user");
       setView("home");
     } catch (err) {
       console.warn("Logout failed", err);
@@ -1416,7 +1416,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
         Number(o.total || 0),
       ];
     });
-    downloadCSV(`art-anchal-orders-${getTodayDateString()}.csv`, headers, rows);
+    downloadCSV(`banarasi-zari-house-orders-${getTodayDateString()}.csv`, headers, rows);
     showFeedback(`Exported ${rows.length} order(s) to CSV.`);
   };
 
@@ -1425,9 +1425,12 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
 
       {/* ── MOBILE TOP HEADER STRIP (simplified brand strip) ────────────── */}
       <div className="lg:hidden bg-[#1C050E] text-[#F9F5F0] flex items-center justify-between px-5 py-4 sticky top-0 z-[45] shadow-md print:hidden">
-        <div>
-          <span className="text-[8px] tracking-[0.25em] uppercase text-brand-gold font-bold">Art & Anchal</span>
-          <p className="font-serif text-base font-light text-white">{tAdmin("Admin Console")}</p>
+        <div className="flex items-center gap-2.5 min-w-0">
+          <img src="/bzh_emblem_transparent.png" alt="Banarasi Zari House" className="w-7 h-7 object-contain shrink-0" />
+          <div className="min-w-0">
+            <span className="text-[8.5px] tracking-[0.15em] uppercase text-brand-gold font-bold block truncate">Banarasi Zari House</span>
+            <p className="font-serif text-base font-light text-white">{tAdmin("Admin Console")}</p>
+          </div>
         </div>
         <div className="flex items-center gap-3.5">
           <button
@@ -1610,15 +1613,18 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
       {/* ── SIDEBAR (desktop only) ────────────────────────────────────── */}
       <aside className={`hidden lg:flex flex-shrink-0 bg-[#1C050E] text-[#F9F5F0] flex-col print:hidden sticky top-0 h-screen overflow-y-auto transition-all duration-300 ${isSidebarCollapsed ? "w-20" : "w-64"}`}>
         {/* Brand & Collapse toggle */}
-        <div className={`px-6 py-7 border-b border-white/10 flex items-center justify-between ${isSidebarCollapsed ? "flex-col gap-4 px-3" : ""}`}>
+        <div className={`px-5 py-6 border-b border-white/10 flex items-center justify-between gap-2 ${isSidebarCollapsed ? "flex-col gap-3 px-3" : ""}`}>
           {!isSidebarCollapsed && (
-            <div>
-              <span className="text-[9px] tracking-[0.3em] uppercase text-brand-gold font-bold block">Art & Anchal</span>
-              <h1 className="font-serif text-lg font-light mt-0.5 text-white">{tAdmin("Admin Console")}</h1>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <img src="/bzh_emblem_transparent.png" alt="Banarasi Zari House" className="w-8 h-8 object-contain shrink-0" />
+              <div className="min-w-0">
+                <span className="text-[9px] tracking-[0.14em] uppercase text-brand-gold font-bold block truncate">Banarasi Zari House</span>
+                <h1 className="font-serif text-lg font-light mt-0.5 text-white">{tAdmin("Admin Console")}</h1>
+              </div>
             </div>
           )}
           {isSidebarCollapsed && (
-            <span className="text-[10px] tracking-wider uppercase text-brand-gold font-bold font-serif">A&A</span>
+            <img src="/bzh_emblem_transparent.png" alt="Banarasi Zari House" className="w-9 h-9 object-contain" />
           )}
           <button 
             onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
@@ -1850,7 +1856,7 @@ export default function AdminConsoleView({ userSession, setUserSession, setView,
               <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-brand-gold/10 pb-4">
                 <div>
                   <h2 className="font-serif text-3xl text-brand-maroon font-light">{tAdmin("Dashboard Overview")}</h2>
-                  <p className="text-xs text-brand-warm-gray mt-0.5">{tAdmin("Art&Anchal Varanasi Boutique Management Console")}</p>
+                  <p className="text-xs text-brand-warm-gray mt-0.5">{tAdmin("Banarasi Zari House Varanasi Boutique Management Console")}</p>
                 </div>
                 <div className="mt-2 md:mt-0 text-[10px] text-brand-warm-gray font-mono uppercase bg-brand-sand px-3 py-1.5 rounded select-none">
                   {tAdmin("System Live · Year ")}{new Date().getFullYear()}

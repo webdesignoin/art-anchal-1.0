@@ -45,7 +45,7 @@ export default function WishlistView({
             </div>
             <h3 className="serif-heading text-xl text-brand-maroon font-light">Your curated wishlist has no items</h3>
             <p className="text-xs text-brand-warm-gray leading-relaxed max-w-xs mx-auto">
-              Each Art&Anchal Banarasi saree is a timeless heirloom. Browse the catalog and heart items to see them here.
+              Each Banarasi Zari House Banarasi saree is a timeless heirloom. Browse the catalog and heart items to see them here.
             </p>
             <button
               onClick={() => {

@@ -49,7 +49,7 @@ export default function Footer({ setView }: FooterProps) {
     <footer className="bg-[#1C050E] text-[#F9F5F0] overflow-hidden relative" id="footer-container">
       {/* Decorative large background text */}
       <div className="absolute top-0 left-0 w-full overflow-hidden pointer-events-none opacity-[0.03] select-none flex justify-center">
-        <h2 className="text-6xl sm:text-[10rem] lg:text-[15rem] leading-none font-serif text-brand-gold whitespace-nowrap">ART & ANCHAL</h2>
+        <h2 className="text-[clamp(1.85rem,7.8vw,8.5rem)] tracking-[0.06em] leading-none font-serif text-brand-gold whitespace-nowrap">BANARASI ZARI HOUSE</h2>
       </div>
 
       {/* ── Premium Newsletter & Story Section ─────────────────────── */}
@@ -78,7 +78,7 @@ export default function Footer({ setView }: FooterProps) {
               <div className="flex items-start gap-2 sm:gap-3">
                 <Gem className="w-4 h-4 sm:w-5 sm:h-5 text-brand-gold flex-shrink-0 mt-0.5" />
                 <span className="text-[11px] sm:text-xs text-[#C7B7AE] font-medium leading-snug sm:leading-relaxed">
-                  {language === "hi" ? "वाराणसी से प्रमाणित बुनाई और उत्तम ज़री" : "Verified Varanasi Craft & Fine Zari"}
+                  {language === "hi" ? "वाराणसी की असली बनारसी बुनाई और उत्तम ज़री" : "Authentic Banarasi Weaves & Fine Zari"}
                 </span>
               </div>
               <div className="flex items-start gap-2 sm:gap-3">
@@ -212,10 +212,10 @@ export default function Footer({ setView }: FooterProps) {
             {language === "hi" ? "जुड़ें" : "Connect"}
           </h4>
           <div className="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-8">
-            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="p-2 sm:p-3 bg-brand-sand/10 hover:bg-brand-gold text-brand-gold hover:text-brand-maroon rounded-full transition-all duration-300">
+            <a href="https://www.instagram.com/banarasizarihouse/" target="_blank" rel="noopener noreferrer" aria-label="Banarasi Zari House on Instagram" className="p-2 sm:p-3 bg-brand-sand/10 hover:bg-brand-gold text-brand-gold hover:text-brand-maroon rounded-full transition-all duration-300">
               <InstagramIcon className="w-4 h-4 sm:w-5 sm:h-5" />
             </a>
-            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="p-2 sm:p-3 bg-brand-sand/10 hover:bg-brand-gold text-brand-gold hover:text-brand-maroon rounded-full transition-all duration-300">
+            <a href="https://www.facebook.com/profile.php?id=61597565079666" target="_blank" rel="noopener noreferrer" aria-label="Banarasi Zari House on Facebook" className="p-2 sm:p-3 bg-brand-sand/10 hover:bg-brand-gold text-brand-gold hover:text-brand-maroon rounded-full transition-all duration-300">
               <FacebookIcon className="w-4 h-4 sm:w-5 sm:h-5" />
             </a>
           </div>
@@ -237,7 +237,7 @@ export default function Footer({ setView }: FooterProps) {
       <div className="border-t border-brand-gold/10 py-5 sm:py-8 px-4 sm:px-6 lg:px-8 text-[#7E726B] text-[9px] sm:text-[10px] tracking-[0.12em] sm:tracking-[0.15em] uppercase font-bold relative z-10">
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row justify-between items-center gap-3.5 sm:gap-6 text-center lg:text-left">
           <div className="flex flex-col lg:flex-row items-center gap-2 sm:gap-4">
-            <img src="/logo2.png" alt="Art & Anchal Logo" className="h-8 sm:h-10 w-auto opacity-75" />
+            <img src="/bzh_emblem_transparent.png" alt="Banarasi Zari House Logo" className="h-9 sm:h-11 w-auto opacity-85" />
             <p>© {new Date().getFullYear()} {t("foot_rights")}</p>
           </div>
           <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 sm:gap-8">

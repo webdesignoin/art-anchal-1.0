@@ -323,7 +323,7 @@ export default function CheckoutView({ cart, clearCart, setView, userSession, se
         key: razorpayKey,
         amount: order.amount,
         currency: order.currency,
-        name: "Art & Anchal",
+        name: "Banarasi Zari House",
         description: "Secure Varanasi Heritage Order",
         order_id: razorpayOrderId,
         handler: async function (rzpResponse: any) {
@@ -858,7 +858,7 @@ export default function CheckoutView({ cart, clearCart, setView, userSession, se
                     <div key={item.saree.id} className="flex gap-4 items-start pb-4 border-b border-brand-gold/10">
                       <div className="w-12 h-16 bg-brand-sand border border-brand-gold/15 overflow-hidden flex-shrink-0">
                         <img
-                          src={item.saree.images?.[0] || '/logo2.png'}
+                          src={item.saree.images?.[0] || '/bzh_emblem_transparent.png'}
                           alt={item.saree.name}
                           className="w-full h-full object-cover"
                           referrerPolicy="no-referrer"
@@ -907,8 +907,8 @@ export default function CheckoutView({ cart, clearCart, setView, userSession, se
                 </h4>
                 <p>
                   {language === "hi"
-                    ? "आर्ट एंड आंचल गारंटी देता है कि यह ऑर्डर सीधे वाराणसी के ग्रामीण क्षेत्रों के पंजीकृत मास्टर बुनकरों को काम देता है। आपको भौतिक शिपमेंट के साथ कीमती धातु की शुद्धता विश्लेषण वाला एक आधिकारिक लैब प्रमाणपत्र प्राप्त होगा।"
-                    : "Art&Anchal guarantees this order directly engages master registered weavers inside rural Varanasi borders. You will receive an official lab certificate containing precious metal purity analysis with the physical shipment."}
+                    ? "बनारसी ज़री हाउस वाराणसी के बुनकरों से सीधे मंगाई गई असली और शुद्ध बनारसी साड़ियों की गारंटी देता है। डिस्पैच से पहले प्रत्येक ऑर्डर की बुनाई, ज़री कार्य और फिनिशिंग की सावधानीपूर्वक जांच की जाती है।"
+                    : "Banarasi Zari House guarantees authentic, pure Banarasi sarees sourced directly from Varanasi's weavers. Every order is carefully inspected before dispatch for weave quality, zari work, and finishing."}
                 </p>
               </div>
 

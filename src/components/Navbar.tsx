@@ -123,7 +123,7 @@ export default function Navbar({
       // localStorage alone leaves the Supabase token valid (security hole).
       await supabase.auth.signOut();
       setUserSession(null);
-      localStorage.removeItem("art_anchal_user");
+      localStorage.removeItem("bzh_user");
       setIsProfileOpen(false);
       setIsMobileMenuOpen(false);
       document.body.classList.remove("body-scroll-locked");
@@ -147,22 +147,46 @@ export default function Navbar({
             : "bg-transparent border-transparent py-6 shadow-none"
         }`}
       >
-        <div className="max-w-[90rem] mx-auto px-6 sm:px-10 lg:px-14 flex items-center justify-between gap-4 sm:gap-6 lg:gap-8">
+        <div className="max-w-[90rem] mx-auto px-4 sm:px-8 lg:px-12 flex items-center justify-between gap-3 sm:gap-5 lg:gap-6">
           
           {/* ── Left: Logo ─────────────────────────────────────────── */}
-          <div className="flex-1 flex items-center justify-start min-w-max">
+          <div className="shrink-0 lg:flex-1 flex items-center justify-start min-w-0">
             <button
               onClick={() => selectNavLink("home")}
-              className="group cursor-pointer focus:outline-none flex flex-col"
+              className="group cursor-pointer focus:outline-none flex items-center gap-2 sm:gap-2.5 text-left"
+              aria-label="Banarasi Zari House Home"
             >
-              <h1 className={`serif-heading font-light tracking-wide transition-all duration-500 ${isDarkGlass ? 'text-xl sm:text-2xl lg:text-3xl text-brand-maroon' : 'text-2xl sm:text-3xl lg:text-4xl text-brand-ivory drop-shadow-md'}`}>
-                Art<span className={`font-serif italic font-normal ${isDarkGlass ? 'text-brand-gold' : 'text-brand-gold drop-shadow-md'}`}>&</span>Anchal
+              <img
+                src="/bzh_emblem_transparent.png"
+                alt="Banarasi Zari House emblem"
+                className={`object-contain shrink-0 transition-all duration-500 ${
+                  isDarkGlass
+                    ? "h-8 w-8 sm:h-9 sm:w-9"
+                    : "h-9 w-9 sm:h-10 sm:w-10 drop-shadow-md"
+                }`}
+              />
+              <h1
+                className={`serif-heading font-bold tracking-wide transition-all duration-500 ${
+                  isDarkGlass
+                    ? "text-[13px] sm:text-sm xl:text-xl text-brand-maroon"
+                    : "text-[13px] sm:text-[15px] xl:text-[22px] text-brand-ivory drop-shadow-md"
+                }`}
+              >
+                <span className="hidden xl:inline whitespace-nowrap">
+                  Banarasi <span className={`font-serif italic font-bold ${isDarkGlass ? "text-brand-gold" : "text-brand-gold drop-shadow-md"}`}>Zari</span> House
+                </span>
+                <span className="xl:hidden flex flex-col leading-[0.98]">
+                  <span>Banarasi</span>
+                  <span>
+                    <span className="font-serif italic font-bold text-brand-gold">Zari</span> House
+                  </span>
+                </span>
               </h1>
             </button>
           </div>
 
           {/* ── Center: Main Navigation Links ──────────────────────── */}
-          <nav className="hidden lg:flex flex-1 items-center justify-center space-x-6 xl:space-x-12 min-w-max">
+          <nav className="hidden lg:flex flex-1 items-center justify-center space-x-5 xl:space-x-8 min-w-max">
             {navLinks.map((link) => (
               <button
                 key={link.label}
@@ -183,7 +207,7 @@ export default function Navbar({
           </nav>
 
           {/* ── Right: Action Icons ────────────────────────────────── */}
-          <div className="flex-1 flex items-center justify-end space-x-4 sm:space-x-6 lg:space-x-8 min-w-max">
+          <div className="shrink-0 lg:flex-1 flex items-center justify-end space-x-3 sm:space-x-5 lg:space-x-6 min-w-max">
             
             {/* Premium Language Switcher Toggle */}
             <button
@@ -351,10 +375,16 @@ export default function Navbar({
           <div className="fixed inset-0 bg-black/60 backdrop-blur-md" onClick={() => setIsMobileMenuOpen(false)}></div>
           <div className="relative w-full max-w-sm bg-[#1C050E] h-full shadow-2xl flex flex-col transform animate-slide-in-right">
             
-            <div className="px-8 py-8 flex items-center justify-between border-b border-brand-gold/15">
-              <h1 className="serif-heading text-2xl font-light text-brand-ivory tracking-wider">
-                Art<span className="font-serif italic font-normal text-brand-gold">&</span>Anchal
-              </h1>
+            <div className="px-6 py-6 flex items-center justify-between border-b border-brand-gold/15 gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <img src="/bzh_emblem_transparent.png" alt="Banarasi Zari House" className="w-9 h-9 object-contain shrink-0" />
+                <div className="min-w-0">
+                  <h1 className="serif-heading text-lg font-bold text-brand-ivory tracking-wide leading-tight truncate">
+                    Banarasi <span className="font-serif italic font-bold text-brand-gold">Zari</span> House
+                  </h1>
+                  <p className="text-[8px] uppercase tracking-[0.25em] text-brand-gold font-bold">Varanasi</p>
+                </div>
+              </div>
               <button
                 onClick={() => {
                   setIsMobileMenuOpen(false);

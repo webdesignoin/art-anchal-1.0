@@ -151,7 +151,7 @@ export const SAREES: Saree[] = [
     material: "100% Pure Dupion Weft Katan Silk",
     weaverName: "Anjali Mishra",
     weaverVillage: "Kotwa village",
-    weaverStorySnippet: "Anjali is one of the pioneering women textile artisans challenging traditional boundaries under Art&Anchal's cooperative initiative.",
+    weaverStorySnippet: "Anjali is one of the pioneering women textile artisans challenging traditional boundaries under Banarasi Zari House's cooperative initiative.",
     description: "Vasundhara means the Earth—representing rich natural fertility. Master-crafted in shimmering dark emerald with real silver zari thread, this piece includes elaborate mango bootas (paisleys) and heavy borders displaying traditional floral vines.",
     drapeRecommendation: "Perfect for Diwali, Karwa Chauth, or luxurious family durbars.",
     isBestseller: true,
@@ -240,7 +240,7 @@ export const ARTISANS: Artisan[] = [
     quote: "Each thread of zari carries the heartbeat of the loom. If my mind is at peace, the saree sings.",
     imageUrl: maleArtist1,
     specialty: "Pure Katan & Handcrafted Kadwa Weaves",
-    story: "Ramprasad Maurya learned the art of Banarasi weaving from his grandfather at the age of twelve. In his workshop alongside the sacred Ganges, the rhythmic cadence of traditional weaving is the background track of his life. Through Art&Anchal, Ramprasad is paid above-market wages directly, helping him train three grandchildren to continue this masterwork instead of leaving for city manufacturing jobs.",
+    story: "Ramprasad Maurya learned the art of Banarasi weaving from his grandfather at the age of twelve. In his workshop alongside the sacred Ganges, the rhythmic cadence of traditional weaving is the background track of his life. Through Banarasi Zari House, Ramprasad is paid above-market wages directly, helping him train three grandchildren to continue this masterwork instead of leaving for city manufacturing jobs.",
     featuredSareeId: "svarna-ivory"
   },
   {
@@ -252,7 +252,7 @@ export const ARTISANS: Artisan[] = [
     quote: "Women were historically barred from the heavy looms, but our hands possess the precise delicacy that heavy zari needs.",
     imageUrl: femaleArtist1,
     specialty: "Translucent Organza & Fine Silver Brocade",
-    story: "As one of Art&Anchal's female master weavers, Anjali shattered local stereotypes. After her father suffered a stroke, she stepped in to handle the family's traditional wooden loom. Working with Art&Anchal's women empowerment cooperative, she co-designed our modern pastel collections, blending deep ancestral techniques with contemporary palettes.",
+    story: "As one of Banarasi Zari House's female master weavers, Anjali shattered local stereotypes. After her father suffered a stroke, she stepped in to handle the family's traditional wooden loom. Working with Banarasi Zari House's women empowerment cooperative, she co-designed our modern pastel collections, blending deep ancestral techniques with contemporary palettes.",
     featuredSareeId: "vasundhara-green"
   },
   {
@@ -264,7 +264,7 @@ export const ARTISANS: Artisan[] = [
     quote: "Shikargah requires mathematical precision. A single misplaced yarn, and the lion on the saree loses its shape.",
     imageUrl: maleArtist2,
     specialty: "High-complexity Shikargah & Royal Brocades",
-    story: "Kabir is a globally celebrated heritage archivist. He reconstructs historical Banarasi patterns from raw sketches found in Mughal handbooks. He leads a small cooperative of ten weavers in Lohta, collaborating with Art&Anchal to document, produce, and sell royal masterpieces that take up to three months of single-saree weaving time.",
+    story: "Kabir is a globally celebrated heritage archivist. He reconstructs historical Banarasi patterns from raw sketches found in Mughal handbooks. He leads a small cooperative of ten weavers in Lohta, collaborating with Banarasi Zari House to document, produce, and sell royal masterpieces that take up to three months of single-saree weaving time.",
     featuredSareeId: "shikargah-maroon"
   },
   {
@@ -300,7 +300,7 @@ export const ARTISANS: Artisan[] = [
     quote: "A Shikargah saree is a painting made of silk. You must respect the animals and forests you weave, for they carry royal legacies.",
     imageUrl: maleArtist4,
     specialty: "Traditional Shikargah & Royal Hunts",
-    story: "Dinesh is one of the last remaining elders in Sarai Mohana who knows the mathematical complexities of the Shikargah weave by heart, without looking at a graph. He weaves hunting scenes that take nearly three months to complete. Partnering with Art&Anchal ensures his masterpieces are sold at true artistic value, allowing him to live comfortably and train his apprentices without financial stress.",
+    story: "Dinesh is one of the last remaining elders in Sarai Mohana who knows the mathematical complexities of the Shikargah weave by heart, without looking at a graph. He weaves hunting scenes that take nearly three months to complete. Partnering with Banarasi Zari House ensures his masterpieces are sold at true artistic value, allowing him to live comfortably and train his apprentices without financial stress.",
     featuredSareeId: "shikargah-maroon"
   },
   {
@@ -312,7 +312,7 @@ export const ARTISANS: Artisan[] = [
     quote: "Gold zari is unforgiving. It tests your patience, but when the saree is complete, it reflects the light of your dedication.",
     imageUrl: maleArtist3,
     specialty: "Antique Tissue Silk & Metallic Zari",
-    story: "Radhika is an expert in weaving antique tissue silk, a technique that requires handling highly fragile metallic threads alongside pure silk warp. Her masterpieces are often heirloom pieces passed down through generations. After joining Art&Anchal, Radhika was finally able to renovate her ancestral home, ensuring her wooden pit loom remains safe from the monsoon rains.",
+    story: "Radhika is an expert in weaving antique tissue silk, a technique that requires handling highly fragile metallic threads alongside pure silk warp. Her masterpieces are often heirloom pieces passed down through generations. After joining Banarasi Zari House, Radhika was finally able to renovate her ancestral home, ensuring her wooden pit loom remains safe from the monsoon rains.",
     featuredSareeId: "shon-gold"
   },
   {
@@ -336,7 +336,7 @@ export const ARTISANS: Artisan[] = [
     quote: "Silver zari has a quiet elegance. It doesn't shout for attention, but its beauty captures the eye forever.",
     imageUrl: maleArtist6,
     specialty: "Pure Silver Zari & Ivory Silk",
-    story: "Rameshwar specializes in the rare art of weaving pure silver zari on ivory Katan silk, a highly demanded style for modern day-weddings. The precision required to keep the ivory silk pristine during the long weaving process is immense. Art&Anchal provides Rameshwar with an immaculate, well-lit workshop space, ensuring his masterpieces are woven in the perfect environment.",
+    story: "Rameshwar specializes in the rare art of weaving pure silver zari on ivory Katan silk, a highly demanded style for modern day-weddings. The precision required to keep the ivory silk pristine during the long weaving process is immense. Banarasi Zari House provides Rameshwar with an immaculate, well-lit workshop space, ensuring his masterpieces are woven in the perfect environment.",
     featuredSareeId: "svarna-ivory"
   },
   {

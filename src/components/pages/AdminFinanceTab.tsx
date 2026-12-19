@@ -617,7 +617,7 @@ export default function AdminFinanceTab({
         Number(d.amount_paid || 0),
       ]),
     ];
-    downloadCSV(`art-anchal-finance-${new Date().toISOString().split("T")[0]}.csv`, headers, rows);
+    downloadCSV(`banarasi-zari-house-finance-${new Date().toISOString().split("T")[0]}.csv`, headers, rows);
     showFeedback(language === "hi" ? "फाइनेंस CSV एक्सपोर्ट हो गया।" : `Exported ${rows.length} finance record(s) to CSV.`);
   };
 

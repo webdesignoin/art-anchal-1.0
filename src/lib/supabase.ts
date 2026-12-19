@@ -32,7 +32,7 @@ export const isMock = false;
 
 if (import.meta.env.DEV) {
   console.log(
-    `[Art&Anchal Database] Operating in ${isMock ? "Mock / LocalStorage Fallback" : "Connected Supabase (PostgreSQL)"} mode.`
+    `[Banarasi Zari House Database] Operating in ${isMock ? "Mock / LocalStorage Fallback" : "Connected Supabase (PostgreSQL)"} mode.`
   );
 }
 
@@ -386,7 +386,7 @@ class MockQueryBuilder {
         invoices.push({
           id: crypto.randomUUID(),
           order_id: order.id,
-          invoice_number: `AA-INV-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`,
+          invoice_number: `BZH-INV-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`,
           subtotal: Number(subtotal.toFixed(2)),
           tax: Number(tax.toFixed(2)),
           grand_total: total,
@@ -603,7 +603,7 @@ const mockSupabase = {
         return { data: null, error: new Error("Invalid verification code. Please enter 123456.") };
       }
 
-      const email = `phone.${phone.replace(/[^0-9]/g, "")}@artandanchal.com`;
+      const email = `phone.${phone.replace(/[^0-9]/g, "")}@banarasizarihouse.in`;
       const userId = `phone-mock-id-${phone.replace(/[^0-9]/g, "")}`;
       
       const profiles = getMockTable("profiles");

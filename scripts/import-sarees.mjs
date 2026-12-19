@@ -122,7 +122,7 @@ async function run() {
     toProcess.push(item);
   }
 
-  const tmpDir = path.join(process.env.TEMP || osTmp(), `aa-sarees-${Date.now()}`);
+  const tmpDir = path.join(process.env.TEMP || osTmp(), `bzh-sarees-${Date.now()}`);
   const allAbsInputs = [];
   for (const item of toProcess) {
     for (const p of item.source_images) {

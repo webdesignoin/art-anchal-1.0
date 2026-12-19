@@ -28,7 +28,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     // About View
     about_title: "The Loom Chronicle",
     about_subtitle: "Preserving Banarasi Heritage",
-    about_desc: "Art & Anchal is a cooperative initiative connecting multi-generational master weavers in Varanasi directly with collectors worldwide. By eliminating retail middlemen, we secure fair wages for our craftsmen while delivering pure heirloom silk drapes of museum-grade quality.",
+    about_desc: "Banarasi Zari House is a cooperative initiative connecting multi-generational master weavers in Varanasi directly with collectors worldwide. By eliminating retail middlemen, we secure fair wages for our craftsmen while delivering pure heirloom silk drapes of museum-grade quality.",
     about_explore_btn: "Explore The Collection",
     
     // Home View
@@ -274,7 +274,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
 
     // Footer
     foot_desc: "A curation of master-crafted heritage Banarasi silk sarees, sourced directly from traditional weaving workshops in Varanasi.",
-    foot_rights: "Art & Anchal. Woven in Varanasi. All rights reserved.",
+    foot_rights: "Banarasi Zari House. Woven in Varanasi. All rights reserved.",
   },
   hi: {
     // Navbar
@@ -464,7 +464,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     // About View
     about_title: "करघा गाथा (The Loom Chronicle)",
     about_subtitle: "बनारसी विरासत को सहेजना",
-    about_desc: "आर्ट एंड आंचल वाराणसी के पारंपरिक बुनकरों को सीधे आपके जैसे साड़ी प्रेमियों से जोड़ने की एक खास पहल है। बीच के दलालों को हटाकर, हम अपने बुनकरों को उनकी मेहनत का पूरा दाम दिलाते हैं और आपको असली व बेहतरीन बनारसी साड़ियां सीधे करघे से लाकर देते हैं।",
+    about_desc: "बनारसी ज़री हाउस वाराणसी के पारंपरिक बुनकरों को सीधे आपके जैसे साड़ी प्रेमियों से जोड़ने की एक खास पहल है। बीच के दलालों को हटाकर, हम अपने बुनकरों को उनकी मेहनत का पूरा दाम दिलाते हैं और आपको असली व बेहतरीन बनारसी साड़ियां सीधे करघे से लाकर देते हैं।",
     about_explore_btn: "संग्रह का अन्वेषण करें",
     
     // Collections View
@@ -538,19 +538,19 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
 
     // Footer
     foot_desc: "वाराणसी के पारंपरिक कारीगरों द्वारा तैयार मास्टर-निर्मित विरासत बनारसी साड़ियों का बेहतरीन कलेक्शन।",
-    foot_rights: "आर्ट एंड आंचल। वाराणसी में निर्मित। सर्वाधिकार सुरक्षित।",
+    foot_rights: "बनारसी ज़री हाउस। वाराणसी में निर्मित। सर्वाधिकार सुरक्षित।",
   }
 };
 
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<Language>(() => {
-    const saved = localStorage.getItem("art_anchal_language");
+    const saved = localStorage.getItem("bzh_language");
     return (saved === "hi" ? "hi" : "en") as Language;
   });
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
-    localStorage.setItem("art_anchal_language", lang);
+    localStorage.setItem("bzh_language", lang);
   };
 
   useEffect(() => {

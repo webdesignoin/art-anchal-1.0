@@ -109,8 +109,8 @@ export default function CartDrawer({
                   </h3>
                   <p className="text-xs text-brand-warm-gray leading-relaxed max-w-xs mb-8">
                     {language === "hi" 
-                      ? "आर्ट एंड आंचल बनारसी साड़ी विरासत की धरोहर है। अपनी कहानी शुरू करने के लिए हमारे संग्रह देखें।" 
-                      : "Each Art&Anchal Banarasi saree is an archival heritage treasure. Explore our collections to start your story."}
+                      ? "बनारसी ज़री हाउस बनारसी साड़ी विरासत की धरोहर है। अपनी कहानी शुरू करने के लिए हमारे संग्रह देखें।" 
+                      : "Each Banarasi Zari House Banarasi saree is an archival heritage treasure. Explore our collections to start your story."}
                   </p>
                   <button
                     onClick={() => {
@@ -139,7 +139,7 @@ export default function CartDrawer({
                       >
                         <div className="flex-shrink-0 w-20 h-24 border border-brand-gold/15 bg-brand-sand overflow-hidden">
                           <img
-                            src={item.saree.images?.[0] || '/logo2.png'}
+                            src={item.saree.images?.[0] || '/bzh_emblem_transparent.png'}
                             alt={item.saree.name}
                             className="w-full h-full object-cover"
                             referrerPolicy="no-referrer"
@@ -215,8 +215,8 @@ export default function CartDrawer({
                 </div>
                 <p className="text-[10px] text-brand-warm-gray leading-relaxed text-center sm:text-left">
                   {language === "hi" 
-                    ? "प्रामाणिक प्रमाणित ज़री साड़ी। ऑर्डर प्रीमियम कूरियर के माध्यम से सुरक्षित रूप से डिलीवर किए जाते हैं।" 
-                    : "Authentic certified gold/silver zari catalog item. Orders ship fully insured globally via premium courier caskets."}
+                    ? "प्रामाणिक बनारसी ज़री साड़ी। ऑर्डर प्रीमियम कूरियर के माध्यम से सुरक्षित रूप से डिलीवर किए जाते हैं।" 
+                    : "Authentic Banarasi zari catalog item. Orders ship fully insured globally via premium courier packaging."}
                 </p>
 
                 <div className="space-y-2 mt-4">

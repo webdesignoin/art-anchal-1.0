@@ -134,7 +134,7 @@ export default function ShopView({
             phone: currentPhone,
           };
           setUserSession(updatedSession);
-          localStorage.setItem("art_anchal_user", JSON.stringify(updatedSession));
+          localStorage.setItem("bzh_user", JSON.stringify(updatedSession));
         } catch (profileErr) {
           console.error("Failed to update profile (non-fatal):", profileErr);
         }
@@ -225,7 +225,7 @@ export default function ShopView({
           <div className="pt-1 sm:pt-2">
             <a
               href={`https://wa.me/917525051124?text=${encodeURIComponent(
-                "Hello Art & Anchal, I would love to join a live Video Call Showroom tour of your Banarasi sarees!"
+                "Hello Banarasi Zari House, I would love to join a live Video Call Showroom tour of your Banarasi sarees!"
               )}`}
               target="_blank"
               rel="noopener noreferrer"
@@ -530,7 +530,7 @@ export default function ShopView({
                         </button>
                         
                         <a
-                          href={`https://wa.me/917525051124?text=${encodeURIComponent("Hello Art & Anchal, I'm browsing your online collection but couldn't find exactly what I was looking for. I'd love to request a live WhatsApp video shopping call to see your latest heritage Banarasi sarees.")}`}
+                          href={`https://wa.me/917525051124?text=${encodeURIComponent("Hello Banarasi Zari House, I'm browsing your online collection but couldn't find exactly what I was looking for. I'd love to request a live WhatsApp video shopping call to see your latest heritage Banarasi sarees.")}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex-grow border border-brand-gold/50 hover:bg-brand-sand/10 text-brand-maroon text-xs uppercase tracking-widest font-sans font-bold py-3.5 px-6 transition duration-300 cursor-pointer text-center flex items-center justify-center gap-2"

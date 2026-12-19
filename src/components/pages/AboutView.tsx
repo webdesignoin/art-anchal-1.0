@@ -41,7 +41,7 @@ export default function AboutView({ setView }: AboutViewProps) {
     (meta as HTMLMetaElement).name = 'description';
     (meta as HTMLMetaElement).content = t('about_desc');
     if (!document.querySelector('meta[name="description"]')) document.head.appendChild(meta);
-    return () => { document.title = 'Art & Anchal'; };
+    return () => { document.title = 'Banarasi Zari House'; };
   }, []);
 
   return (
@@ -70,7 +70,7 @@ export default function AboutView({ setView }: AboutViewProps) {
             <div className="bg-white/10 backdrop-blur-xl border border-white/20 p-8 sm:p-10 rounded-3xl transform rotate-3 shadow-[0_20px_50px_rgba(0,0,0,0.5)] transition-transform hover:rotate-0 duration-500">
               <h2 className="text-2xl text-[#E8C39E] font-serif mb-4 font-bold">Defying the Arhatiyas</h2>
               <p className="text-[#FDFBF7] text-sm leading-relaxed text-justify mb-6">
-                Art&Anchal was born in the bustling lanes of Pili Kothi. Confronted with the rise of industrial powerlooms and the degradation of pure zari, three women decided to flip the script. We bypassed the centuries‑old wholesale middleman chains, establishing a direct-to-consumer artisanal guild that returns power to the weavers.
+                Born in the heart of Pili Kothi, Banarasi Zari House carries forward Varanasi's living weaving heritage. Founded by three women with deep roots in the city's weaving community, we work directly with local weavers — bringing pure, authentic Banarasi sarees straight from their workshops to your wardrobe.
               </p>
               <button 
                 onClick={() => setView("shop")}

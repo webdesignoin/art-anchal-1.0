@@ -64,9 +64,12 @@ class ErrorBoundaryInner extends React.Component<any, any> {
           
           <div style={{ maxWidth: 440, display: "flex", flexDirection: "column", gap: "1.5rem", alignItems: "center", animation: "eb-fade-up 0.5s ease-out forwards" }}>
             {/* Logo */}
-            <h1 style={{ fontFamily: "serif", fontSize: "2.25rem", fontWeight: 300, letterSpacing: "0.2em", margin: 0, animation: "eb-float 6s ease-in-out infinite" }}>
-              Art<span style={{ fontStyle: "italic", color: "#C5A028" }}>&amp;</span>Anchal
-            </h1>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem", animation: "eb-float 6s ease-in-out infinite" }}>
+              <img src="/bzh_emblem_transparent.png" alt="Banarasi Zari House" style={{ width: 72, height: 72, objectFit: "contain" }} />
+              <h1 style={{ fontFamily: '"Cormorant Garamond", Georgia, serif', fontSize: "clamp(1.3rem, 5vw, 1.9rem)", fontWeight: 700, letterSpacing: "0.02em", margin: 0, color: "#F9F5F0" }}>
+                Banarasi <span style={{ fontStyle: "italic", color: "#C5A028" }}>Zari</span> House
+              </h1>
+            </div>
 
             {/* Warning icon */}
             <div style={{ width: 64, height: 64, borderRadius: "50%", border: "1px solid rgba(197,160,40,0.3)", display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(197,160,40,0.05)" }}>

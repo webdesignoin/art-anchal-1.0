@@ -45,7 +45,7 @@ def load_dotenv():
 
 
 def http_json(url, payload=None, headers=None, timeout=30):
-    hdrs = {"User-Agent": "ArtAnchalCatalog/1.0", "Content-Type": "application/json"}
+    hdrs = {"User-Agent": "BanarasiZariCatalog/1.0", "Content-Type": "application/json"}
     if headers:
         hdrs.update(headers)
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
@@ -121,7 +121,7 @@ def generate_aihorde(prompt, neg_prompt, out_path, api_key, width=576, height=76
         payload["source_image"] = source_image_b64
         payload["source_processing"] = "img2img"
 
-    headers = {"apikey": api_key, "Client-Agent": "ArtAnchalCatalog:1.0:local"}
+    headers = {"apikey": api_key, "Client-Agent": "BanarasiZariCatalog:1.0:local"}
     submit = http_json(f"{AI_HORDE_BASE}/generate/async", payload=payload, headers=headers, timeout=30)
     job_id = submit.get("id")
     if not job_id:
@@ -153,7 +153,7 @@ def generate_aihorde(prompt, neg_prompt, out_path, api_key, width=576, height=76
 
     img_ref = gens[0].get("img", "")
     if img_ref.startswith("http"):
-        req = urllib.request.Request(img_ref, headers={"User-Agent": "ArtAnchalCatalog/1.0"})
+        req = urllib.request.Request(img_ref, headers={"User-Agent": "BanarasiZariCatalog/1.0"})
         with urllib.request.urlopen(req, timeout=30) as resp:
             raw_bytes = resp.read()
     else:
@@ -205,7 +205,7 @@ $gfx.Dispose(); $bmp.Dispose(); $img.Dispose()
 
 
 def encode_multipart(fields, files):
-    boundary = f"----ArtAnchalBoundary{uuid.uuid4().hex}"
+    boundary = f"----BanarasiZariBoundary{uuid.uuid4().hex}"
     chunks = []
     for name, val in fields.items():
         chunks.append(f"--{boundary}\r\n".encode())
@@ -235,14 +235,14 @@ def generate_cloudflare(prompt, out_path, account_id, api_token, model="@cf/blac
         hdrs = {
             "Authorization": f"Bearer {api_token}",
             "Content-Type": content_type,
-            "User-Agent": "ArtAnchalCatalog/1.0",
+            "User-Agent": "BanarasiZariCatalog/1.0",
         }
     else:
         payload_bytes = json.dumps({"prompt": prompt, "steps": 6}).encode("utf-8")
         hdrs = {
             "Authorization": f"Bearer {api_token}",
             "Content-Type": "application/json",
-            "User-Agent": "ArtAnchalCatalog/1.0",
+            "User-Agent": "BanarasiZariCatalog/1.0",
         }
 
     req = urllib.request.Request(url, data=payload_bytes, headers=hdrs, method="POST")
@@ -318,7 +318,7 @@ def fetch_slot0_urls():
         raise RuntimeError("Missing SUPABASE_URL or SUPABASE_SERVICE_KEY in .env for resolving Pollinations image URLs.")
     req = urllib.request.Request(
         f"{sb_url}/rest/v1/sarees?select=name,images&limit=1000",
-        headers={"apikey": sb_key, "Authorization": f"Bearer {sb_key}", "User-Agent": "ArtAnchalCatalog/1.0"},
+        headers={"apikey": sb_key, "Authorization": f"Bearer {sb_key}", "User-Agent": "BanarasiZariCatalog/1.0"},
     )
     with urllib.request.urlopen(req, timeout=30) as resp:
         rows = json.loads(resp.read().decode("utf-8"))
@@ -342,7 +342,7 @@ def generate_pollinations(prompt, out_path, api_key, model, source_url, width=76
     url = f"https://gen.pollinations.ai/image/{urllib.parse.quote(prompt, safe='')}?{urllib.parse.urlencode(params)}"
     req_headers = {
         "Authorization": f"Bearer {api_key}",
-        "User-Agent": "ArtAnchalCatalog/1.0",
+        "User-Agent": "BanarasiZariCatalog/1.0",
     }
     raw_bytes = b""
     ct = ""

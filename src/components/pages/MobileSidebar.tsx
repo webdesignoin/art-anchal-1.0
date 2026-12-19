@@ -68,9 +68,12 @@ const MobileSidebar: React.FC<MobileSidebarProps> = ({
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/10 flex-shrink-0">
-          <div>
-            <p className="text-[8px] tracking-[0.25em] uppercase text-brand-gold font-bold">Art &amp; Anchal</p>
-            <h2 className="font-serif text-base font-light text-white">{tAdmin('Admin Console')}</h2>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img src="/bzh_emblem_transparent.png" alt="Banarasi Zari House" className="w-8 h-8 object-contain shrink-0" />
+            <div className="min-w-0">
+              <p className="text-[9px] tracking-[0.16em] uppercase text-brand-gold font-bold truncate">Banarasi Zari House</p>
+              <h2 className="font-serif text-base font-light text-white">{tAdmin('Admin Console')}</h2>
+            </div>
           </div>
           <button
             onClick={onClose}

@@ -20,8 +20,8 @@ const isDev = process.env.NODE_ENV !== 'production';
 const allowedOrigins = [
   'http://localhost:3000',
   'http://localhost:5173',
-  'https://artandanchal.com',
-  'https://www.artandanchal.com',
+  'https://banarasizarihouse.in',
+  'https://www.banarasizarihouse.in',
 ];
 
 app.use(cors({
@@ -33,6 +33,7 @@ app.use(cors({
     if (
       allowedOrigins.includes(origin) || 
       origin.endsWith('.netlify.app') || 
+      origin.includes('banarasizarihouse') ||
       origin.includes('art-anchal') ||
       origin.includes('netlify')
     ) {
@@ -144,7 +145,7 @@ app.get('/{*splat}', (req, res) => {
 // ── Start server ───────────────────────────────────────────────────────────────
 if (!process.env.NETLIFY && !process.env.LAMBDA_TASK_ROOT) {
   app.listen(PORT, () => {
-    console.log(`[Art&Anchal] Server running on port ${PORT} (${isDev ? 'development' : 'production'})`);
+    console.log(`[Banarasi Zari House] Server running on port ${PORT} (${isDev ? 'development' : 'production'})`);
   });
 }
 
