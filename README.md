@@ -5,6 +5,7 @@
 Banarasi Zari House is a direct-to-consumer e-commerce platform and boutique management suite bringing pure, authentic Banarasi sarees directly from Varanasi's weaving workshops to customers worldwide.
 
 - **Website:** [https://banarasizarihouse.in](https://banarasizarihouse.in)
+- **Email:** [banarasizarihouse@gmail.com](mailto:banarasizarihouse@gmail.com)
 - **Instagram:** [@banarasizarihouse](https://www.instagram.com/banarasizarihouse/)
 - **Facebook:** [Banarasi Zari House](https://www.facebook.com/profile.php?id=61597565079666)
 - **Showroom:** Vishwanath Gali, Kotwalipura, Lahori Tola, Varanasi, Uttar Pradesh 221001
@@ -107,8 +108,7 @@ server.js             # Express API server & production SPA host
 - **Supabase Auth:** Set Site URL to `https://banarasizarihouse.in` and add it to **Redirect URLs**.
 - **Google Cloud Console:** Add `https://banarasizarihouse.in` to **Authorized JavaScript origins** and brand the OAuth consent screen as **Banarasi Zari House**.
 - **Razorpay Dashboard:** Update brand name/logo and set Webhook URL to `https://banarasizarihouse.in/api/webhook-rzp`.
-- **Contact Email:** Update the email displayed in `src/components/pages/ContactView.tsx` once your final business inbox is live.
-- **Social Preview Image:** Generate a `1200×630` `public/og-image.jpg` (referenced in `index.html`) for WhatsApp/Facebook link previews.
+- **Google Search Console:** Submit `https://banarasizarihouse.in/sitemap.xml` under **Sitemaps**.
 
 ---
 
